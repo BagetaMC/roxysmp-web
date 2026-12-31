@@ -796,3 +796,15 @@ h1, h2, h3, .section-heading h2, .subpage-head h1,
       linear-gradient(145deg, #252b40, #1d2233);
   }
 }
+
+
+/* Hosting card's small playful note */
+.why-card .hosting-joke {
+  display: block;
+  margin-top: 10px;
+  color: #9298ad;
+  font-size: 10px;
+  line-height: 1.5;
+  font-style: italic;
+  letter-spacing: .025em;
+}
