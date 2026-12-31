@@ -309,3 +309,23 @@ body {
     text-shadow: 0 0 18px rgba(150,100,245,.25);
   }
 }
+
+
+/* Ensure the main connect button is always visible on mobile */
+@media (max-width: 1100px) {
+  .hero .hero-actions #copyIp {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    order: 1;
+    background: #20D6C5 !important;
+    color: #081f20 !important;
+    min-height: 58px !important;
+  }
+  .hero .hero-actions #discordLink {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    order: 2;
+  }
+}
