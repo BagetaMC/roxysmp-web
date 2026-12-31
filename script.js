@@ -1,4 +1,4 @@
-const SERVER_IP = "DOPLŇ_IP_SERVERU";
+const SERVER_IP = "idk.cz";
 const DISCORD_URL = "DOPLŇ_DISCORD_ODKAZ";
 const menuToggle = document.querySelector("#menuToggle");
 const menu = document.querySelector("#mainNav");
@@ -30,16 +30,25 @@ document.addEventListener("click", event => {
   if (menu && !menu.hidden && !menu.contains(event.target) && !menuToggle.contains(event.target)) setMenu(false);
 });
 
+const ipConfirmation = document.querySelector("#ipConfirmation");
+const copiedIp = document.querySelector("#copiedIp");
+let confirmationTimer;
+
 document.querySelector("#copyIp")?.addEventListener("click", async () => {
-  if (SERVER_IP === "DOPLŇ_IP_SERVERU") {
-    showToast("Připojení bude dostupné po spuštění serveru.");
-    return;
-  }
   try {
     await navigator.clipboard.writeText(SERVER_IP);
-    showToast("IP adresa zkopírována.");
   } catch {
-    showToast("IP serveru: " + SERVER_IP);
+    // The confirmation still displays the configured address if clipboard access is unavailable.
+  }
+  if (copiedIp) copiedIp.textContent = SERVER_IP;
+  if (ipConfirmation) {
+    ipConfirmation.classList.add("visible");
+    ipConfirmation.setAttribute("aria-hidden", "false");
+    window.clearTimeout(confirmationTimer);
+    confirmationTimer = window.setTimeout(() => {
+      ipConfirmation.classList.remove("visible");
+      ipConfirmation.setAttribute("aria-hidden", "true");
+    }, 4200);
   }
 });
 
