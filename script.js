@@ -43,8 +43,10 @@ document.querySelector("#copyIp").addEventListener("click", async () => {
   }
 });
 
-document.querySelector("#ipText");
-document.querySelector("#copyStatus").innerHTML = 'IP adresa serveru: <strong>' + SERVER_IP + '</strong>';
+const ipStrong = document.createElement("strong");
+ipStrong.textContent = SERVER_IP;
+const ipStatus = document.querySelector("#copyStatus");
+ipStatus.replaceChildren("IP adresa serveru: ", ipStrong);
 
 const discordLink = document.querySelector("#discordLink");
 if (DISCORD_URL && DISCORD_URL !== "DOPLŇ_DISCORD_ODKAZ") {
