@@ -708,3 +708,91 @@ h1, h2, h3, .section-heading h2, .subpage-head h1,
 @media (prefers-reduced-motion: reduce) {
   .hero .hero-logo { animation: none; }
 }
+
+
+/* RoxySMP palette — unify everything below the hero */
+.why {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 8% 18%, rgba(150,100,245,.10), transparent 34%),
+    radial-gradient(ellipse at 92% 68%, rgba(32,214,197,.075), transparent 32%),
+    linear-gradient(180deg, #171a27 0%, #191d2c 52%, #171a27 100%);
+}
+.why-card {
+  background: linear-gradient(145deg, #22283a 0%, #1b2030 100%);
+  border: 1px solid rgba(32,214,197,.17);
+  box-shadow: 0 12px 30px rgba(0,0,0,.13), inset 0 1px 0 rgba(255,255,255,.025);
+}
+.why-card:nth-child(even) {
+  border-color: rgba(150,100,245,.23);
+}
+.why-card:hover {
+  border-color: rgba(32,214,197,.58);
+  box-shadow: 0 15px 34px rgba(0,0,0,.2), 0 0 24px rgba(32,214,197,.07);
+}
+.why-card:nth-child(even):hover {
+  border-color: rgba(150,100,245,.62);
+  box-shadow: 0 15px 34px rgba(0,0,0,.2), 0 0 24px rgba(150,100,245,.09);
+}
+.why-card .card-number {
+  color: rgba(185,189,204,.62);
+}
+.why-card .card-icon {
+  color: var(--turq);
+  text-shadow: 0 0 18px rgba(32,214,197,.22);
+}
+.why-card:nth-child(even) .card-icon {
+  color: #ad82ff;
+  text-shadow: 0 0 18px rgba(150,100,245,.24);
+}
+.why-card h3 {
+  color: #f5f6fa;
+}
+.why-card p {
+  color: #b9bdcc;
+}
+.bottom-cta {
+  border: 1px solid rgba(150,100,245,.38);
+  background:
+    radial-gradient(ellipse at 92% 50%, rgba(150,100,245,.2), transparent 48%),
+    radial-gradient(ellipse at 5% 100%, rgba(32,214,197,.09), transparent 42%),
+    linear-gradient(135deg, #252a3d, #1c2131);
+  box-shadow: 0 14px 34px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.035);
+}
+.bottom-cta .eyebrow {
+  color: var(--turq);
+}
+.bottom-cta h3 {
+  color: var(--text);
+}
+.bottom-cta p:last-child {
+  color: #b9bdcc;
+}
+.site-footer {
+  background: #141725;
+  border-top: 1px solid rgba(150,100,245,.18);
+  color: #a6a9b7;
+}
+.site-footer .footer-brand {
+  color: #f5f6fa;
+}
+.site-footer .footer-brand span {
+  color: var(--turq);
+}
+@media (max-width: 1100px) {
+  .why {
+    background:
+      radial-gradient(ellipse at 0% 8%, rgba(150,100,245,.12), transparent 24rem),
+      radial-gradient(ellipse at 100% 66%, rgba(32,214,197,.08), transparent 22rem),
+      linear-gradient(180deg, #171a27, #1b2030 55%, #171a27);
+  }
+  .why-card {
+    background: linear-gradient(145deg, #252b40, #1d2233);
+  }
+  .bottom-cta {
+    background:
+      radial-gradient(ellipse at 95% 0%, rgba(150,100,245,.2), transparent 55%),
+      linear-gradient(145deg, #252b40, #1d2233);
+  }
+}
