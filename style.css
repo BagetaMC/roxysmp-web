@@ -318,8 +318,8 @@ body {
     visibility: visible !important;
     opacity: 1 !important;
     order: 1;
-    background: #20D6C5 !important;
-    color: #081f20 !important;
+    background: linear-gradient(110deg, #35ead9 0%, #20d6c5 52%, #16bfb9 100%) !important;
+    color: #071d1c !important;
     min-height: 58px !important;
   }
   .hero .hero-actions #discordLink {
