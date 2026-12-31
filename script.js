@@ -32,7 +32,7 @@ document.addEventListener("click", event => {
 
 document.querySelector("#copyIp")?.addEventListener("click", async () => {
   if (SERVER_IP === "DOPLŇ_IP_SERVERU") {
-    showToast("IP adresa bude doplněna před spuštěním serveru.");
+    showToast("Připojení bude dostupné po spuštění serveru.");
     return;
   }
   try {
