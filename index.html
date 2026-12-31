@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131c">
+  <meta name="description" content="Oficiální web Minecraft serveru RoxySMP. Novinky, statistiky, pravidla a informace o týmu.">
+  <title>RoxySMP — Oficiální web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="RoxySMP — domů">
+      <span class="brand-mark">R</span><span>ROXY<span class="brand-accent">SMP</span></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Otevřít navigaci" aria-expanded="false">☰</button>
+    <nav class="nav" id="mainNav" aria-label="Hlavní navigace">
+      <a href="#home" class="nav-link active">Domů</a>
+      <a href="#news" class="nav-link">Novinky</a>
+      <a href="#stats" class="nav-link">Statistiky</a>
+      <a href="#rules" class="nav-link">Pravidla</a>
+      <a href="#team" class="nav-link">Tým</a>
+      <a href="#community" class="nav-link nav-cta">Komunita ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero section-wrap" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> TVŮJ SVĚT. TVOJE DOBRODRUŽSTVÍ.</div>
+        <h1>VÍTEJ NA<br><span class="gradient-text">ROXYSMP.</span></h1>
+        <p class="hero-lead">Místo, kde začínají nové příběhy. Připoj se ke komunitě a vytvoř si vlastní cestu.</p>
+        <div class="hero-actions">
+          <button class="button button-primary" id="copyIp">Kopírovat IP <span>↗</span></button>
+          <a class="button button-ghost" href="#stats">Prozkoumat server</a>
+        </div>
+        <p class="ip-hint" id="copyStatus">IP adresa serveru: <strong>DOPLŇ_IP_SERVERU</strong></p>
+      </div>
+      <div class="hero-art" aria-label="Dekorativní grafika RoxySMP">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="hero-core"><span class="core-r">R</span><span class="core-label">ROXY SMP</span></div>
+        <div class="float-chip chip-top">✦ NOVÁ DOBRODRUŽSTVÍ</div>
+        <div class="float-chip chip-bottom"><span class="live-dot"></span> KOMUNITA NA PRVNÍM MÍSTĚ</div>
+      </div>
+      <a class="scroll-cue" href="#news">SCROLLUJ DOLŮ <span>↓</span></a>
+    </section>
+
+    <section class="section-wrap section-block" id="news">
+      <div class="section-heading"><div><p class="eyebrow">CO JE NOVÉHO</p><h2>Novinky <span class="gradient-text">ze serveru.</span></h2></div><span class="section-index">01 / NEWS</span></div>
+      <div class="news-grid">
+        <article class="news-card featured"><div class="news-art art-update"><span>ROXY<br>SMP</span><i>✦</i></div><div class="news-content"><span class="tag">OZNÁMENÍ</span><h3>Vítej na RoxySMP</h3><p>Tady najdeš důležitá oznámení, změny a novinky ze serveru. Tuhle kartu můžeš upravit podle skutečných novinek.</p><span class="muted">Připravujeme</span></div></article>
+        <article class="news-card compact"><div class="news-icon">✧</div><div class="news-content"><span class="tag tag-purple">KOMUNITA</span><h3>Buď u toho</h3><p>Sleduj komunitní novinky a plánované akce.</p><a href="#community" class="text-link">Přejít ke komunitě ↗</a></div></article>
+      </div>
+    </section>
+
+    <section class="stats-section section-block" id="stats">
+      <div class="section-wrap">
+        <div class="section-heading"><div><p class="eyebrow">DATA Z HER</p><h2>Statistiky <span class="gradient-text">hráčů.</span></h2><p class="section-subtitle">Přehled hráčských statistik na jednom místě.</p></div><span class="section-index">02 / STATS</span></div>
+        <div class="stats-panel">
+          <div class="stats-top"><div><span class="status-pill"><span class="live-dot"></span> STATISTIKY</span><h3>Žebříček hráčů</h3></div><span class="demo-label">UKÁZKOVÉ ROZHRANÍ</span></div>
+          <div class="stats-tabs" role="group" aria-label="Typ statistik">
+            <button class="stat-tab selected" data-stat="kills">Zabití</button><button class="stat-tab" data-stat="deaths">Úmrtí</button><button class="stat-tab" data-stat="rank">Rank</button>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>#</th><th>HRÁČ</th><th id="statHeading">ZABITÍ</th></tr></thead><tbody id="leaderboard"><tr><td class="rank-number">01</td><td><span class="player-avatar">?</span> Hráč bude doplněn</td><td>—</td></tr><tr><td class="rank-number">02</td><td><span class="player-avatar">?</span> Hráč bude doplněn</td><td>—</td></tr><tr><td class="rank-number">03</td><td><span class="player-avatar">?</span> Hráč bude doplněn</td><td>—</td></tr></tbody></table></div>
+          <p class="data-note">Zatím jde o připravenou ukázku. Živá data připojíme až po ověření zdroje statistik a bezpečného API.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-wrap section-block" id="rules">
+      <div class="section-heading"><div><p class="eyebrow">HRAJ FÉROVĚ</p><h2>Pravidla <span class="gradient-text">serveru.</span></h2></div><span class="section-index">03 / RULES</span></div>
+      <div class="rule-grid">
+        <article class="rule-card"><span>01</span><h3>Respektuj ostatní</h3><p>Chovej se k ostatním hráčům slušně. Šikana a cílené obtěžování sem nepatří.</p></article>
+        <article class="rule-card"><span>02</span><h3>Hraj férově</h3><p>Nepoužívej zakázané klienty, cheaty ani exploity k získání výhody.</p></article>
+        <article class="rule-card"><span>03</span><h3>Chraň server</h3><p>Nespamuj chat, nenič cizí stavby a respektuj pokyny týmu.</p></article>
+      </div>
+      <p class="data-note">Toto jsou pouze základní návrhy pravidel. Před spuštěním je nahraďte kompletním oficiálním zněním RoxySMP.</p>
+    </section>
+
+    <section class="team-section section-block" id="team">
+      <div class="section-wrap">
+        <div class="section-heading"><div><p class="eyebrow">LIDÉ ZA SERVEREM</p><h2>Náš <span class="gradient-text">tým.</span></h2><p class="section-subtitle">Seznam členů týmu doplníme podle skutečných rolí.</p></div><span class="section-index">04 / TEAM</span></div>
+        <div class="team-placeholder"><div class="team-symbol">✦</div><div><h3>Tvůrci RoxySMP</h3><p>Brzy zde najdeš představení administrátorů a členů týmu.</p></div><span class="tag tag-purple">COMING SOON</span></div>
+      </div>
+    </section>
+
+    <section class="community section-wrap section-block" id="community">
+      <div class="community-card"><div><p class="eyebrow">PŘIDEJ SE K NÁM</p><h2>Další příběh<br>začíná <span class="gradient-text">s tebou.</span></h2><p class="section-subtitle">Sleduj novinky a buď součástí RoxySMP komunity.</p></div><a class="button button-primary" href="#" id="discordLink">Otevřít Discord ↗</a></div>
+    </section>
+  </main>
+
+  <footer class="footer"><a class="brand" href="#home"><span class="brand-mark">R</span><span>ROXY<span class="brand-accent">SMP</span></span></a><span>© <span id="year"></span> RoxySMP. Všechna práva vyhrazena.</span><a href="#home">Zpět nahoru ↑</a></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
