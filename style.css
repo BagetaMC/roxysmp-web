@@ -696,7 +696,7 @@ h1, h2, h3, .section-heading h2, .subpage-head h1,
 
 /* Floating RoxySMP hero logo */
 .hero .hero-logo {
-  animation: roxyLogoFloat 5.2s ease-in-out infinite;
+  animation: roxyLogoFloat 2.8s ease-in-out infinite;
   transform-origin: center;
   will-change: transform, filter;
 }
