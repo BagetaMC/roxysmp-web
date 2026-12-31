@@ -10,11 +10,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="logo-overrides.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#home" aria-label="RoxySMP domů"><span class="brand-mark">R</span><span>ROXY<span class="brand-accent">SMP</span></span></a>
+    <a class="brand brand-image-link" href="#home" aria-label="RoxySMP domů"><img class="brand-image" src="assets/roxy-logo.png" alt="RoxySMP"></a>
     <div class="header-actions">
       <button class="icon-button search-button" id="searchToggle" aria-label="Vyhledávání">⌕</button>
       <button class="icon-button menu-toggle" id="menuToggle" aria-label="Otevřít menu" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -25,23 +26,16 @@
   </header>
 
   <main>
-    <section class="hero" id="home">
+    <section class="hero hero-logo-layout" id="home">
       <div class="hero-backdrop" aria-hidden="true"></div>
-      <div class="hero-inner">
-        <p class="eyebrow"><span class="live-dot"></span> ČESKO-SLOVENSKÝ MINECRAFT SERVER</p>
-        <h1>ROXY<span class="gradient-text">SMP</span></h1>
-        <h2>TVŮJ SVĚT. TVOJE DOBRODRUŽSTVÍ.</h2>
-        <p class="hero-copy">Připoj se ke komunitě RoxySMP, objevuj nové možnosti a vytvoř si vlastní příběh. Čeká tě svět plný výzev, hráčů a společných zážitků.</p>
-        <div class="hero-actions">
-          <button class="button button-primary" id="copyIp"><span class="play-icon">▶</span> PŘIPOJIT SE</button>
-          <a class="button button-secondary" href="#community"><span class="discord-mark">◉</span> DISCORD</a>
+      <div class="hero-inner hero-centered">
+        <img class="hero-logo" src="assets/roxy-logo.png" alt="ROXY SMP — oficiální logo serveru">
+        <p class="hero-copy">Připoj se na propracovaný survival server se stabilní ekonomikou, custom herními prvky, vyváženým obchodem a přátelskou komunitou. Verze 1.21+.</p>
+        <div class="hero-actions hero-actions-stacked">
+          <button class="button button-primary" id="copyIp">Zkopírovat IP adresu</button>
+          <a class="button button-secondary" href="#community"><span class="discord-mark">◉</span> Připojit se na Discord</a>
         </div>
         <p class="ip-line" id="copyStatus">IP SERVERU: <strong>DOPLŇ_IP_SERVERU</strong></p>
-        <div class="quick-stats">
-          <div><span class="live-dot"></span><strong>—</strong><span>hráčů právě hraje</span></div>
-          <div><strong>—</strong><span>registrovaných hráčů</span></div>
-          <div><strong>—</strong><span>nových hráčů za 24 h</span></div>
-        </div>
       </div>
       <a class="scroll-cue" href="#why">OBJEV ROXYSMP <span>↓</span></a>
     </section>
@@ -80,7 +74,7 @@
     <section class="section section-wrap" id="team"><div class="section-title"><p class="eyebrow">LIDÉ ZA SERVEREM</p><h2>Náš <span class="gradient-text">tým.</span></h2></div><div class="team-panel"><div class="team-emblem">R</div><div><h3>Tým RoxySMP</h3><p>Představení administrátorů a členů týmu doplníme podle skutečného složení.</p></div><span class="soon-label">BRZY</span></div></section>
   </main>
 
-  <footer class="footer"><a class="brand" href="#home"><span class="brand-mark">R</span><span>ROXY<span class="brand-accent">SMP</span></span></a><span>© <span id="year"></span> RoxySMP. Všechna práva vyhrazena.</span><a href="#home">NAHORU ↑</a></footer>
+  <footer class="footer"><a class="brand brand-image-link" href="#home" aria-label="RoxySMP domů"><img class="footer-logo" src="assets/roxy-logo.png" alt="RoxySMP"></a><span>© <span id="year"></span> RoxySMP. Všechna práva vyhrazena.</span><a href="#home">NAHORU ↑</a></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
