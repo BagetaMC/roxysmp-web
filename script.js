@@ -1,71 +1,60 @@
 const SERVER_IP = "DOPLŇ_IP_SERVERU";
 const DISCORD_URL = "DOPLŇ_DISCORD_ODKAZ";
-
 const menuToggle = document.querySelector("#menuToggle");
-const mainNav = document.querySelector("#mainNav");
+const menu = document.querySelector("#mainNav");
+const menuClose = document.querySelector("#menuClose");
 const toast = document.querySelector("#toast");
 
 function showToast(message) {
+  if (!toast) return;
   toast.textContent = message;
   toast.classList.add("show");
-  window.clearTimeout(showToast.timeout);
-  showToast.timeout = window.setTimeout(() => toast.classList.remove("show"), 2600);
+  window.clearTimeout(showToast.timer);
+  showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
-menuToggle.addEventListener("click", () => {
-  const opened = mainNav.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", String(opened));
-  menuToggle.setAttribute("aria-label", opened ? "Zavřít menu" : "Otevřít menu");
+function setMenu(open) {
+  if (!menu || !menuToggle) return;
+  menu.hidden = !open;
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute("aria-label", open ? "Zavřít navigaci" : "Otevřít navigaci");
+  document.body.classList.toggle("menu-open", open);
+}
+
+menuToggle?.addEventListener("click", () => setMenu(menu.hidden));
+menuClose?.addEventListener("click", () => setMenu(false));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") setMenu(false);
+});
+document.addEventListener("click", event => {
+  if (menu && !menu.hidden && !menu.contains(event.target) && !menuToggle.contains(event.target)) setMenu(false);
 });
 
-mainNav.querySelectorAll("a").forEach(link => {
-  link.addEventListener("click", () => {
-    mainNav.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.setAttribute("aria-label", "Otevřít menu");
-  });
-});
-
-document.querySelector("#copyIp").addEventListener("click", async () => {
+document.querySelector("#copyIp")?.addEventListener("click", async () => {
   if (SERVER_IP === "DOPLŇ_IP_SERVERU") {
-    showToast("IP serveru zatím není nastavená.");
+    showToast("IP adresa bude doplněna před spuštěním serveru.");
     return;
   }
   try {
     await navigator.clipboard.writeText(SERVER_IP);
-    showToast("IP adresa zkopírována!");
+    showToast("IP adresa zkopírována.");
   } catch {
     showToast("IP serveru: " + SERVER_IP);
   }
 });
 
-const ipStrong = document.createElement("strong");
-ipStrong.textContent = SERVER_IP;
-document.querySelector("#copyStatus").replaceChildren("IP SERVERU: ", ipStrong);
-
-const discordLink = document.querySelector("#discordLink");
-if (DISCORD_URL !== "DOPLŇ_DISCORD_ODKAZ") {
-  discordLink.href = DISCORD_URL;
-  discordLink.target = "_blank";
-  discordLink.rel = "noopener noreferrer";
-} else {
-  discordLink.addEventListener("click", event => {
-    event.preventDefault();
-    showToast("Discord odkaz zatím není nastavený.");
-  });
-}
-
-document.querySelector("#voteButton").addEventListener("click", () => {
-  showToast("Odkazy na hlasování doplníme později.");
+const discordTargets = [document.querySelector("#discordLink"), document.querySelector("#communityDiscord")].filter(Boolean);
+discordTargets.forEach(link => {
+  if (DISCORD_URL !== "DOPLŇ_DISCORD_ODKAZ") {
+    link.href = DISCORD_URL;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  } else {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      showToast("Discord odkaz doplníme později.");
+    });
+  }
 });
-
-const headings = {kills:"ZABITÍ",deaths:"ÚMRTÍ",rank:"RANK"};
-document.querySelectorAll(".stat-tab").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".stat-tab").forEach(tab => tab.classList.remove("selected"));
-    button.classList.add("selected");
-    document.querySelector("#statHeading").textContent = headings[button.dataset.stat];
-  });
-});
-
-document.querySelector("#year").textContent = new Date().getFullYear();
+const year = document.querySelector("#year");
+if (year) year.textContent = String(new Date().getFullYear());
