@@ -1,1 +1,161 @@
 
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>RoxySMP | Inicializace administrace</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #171A27;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      width: 100%;
+      max-width: 430px;
+      padding: 28px;
+      background: #25283A;
+      border: 1px solid #41445b;
+      border-radius: 18px;
+    }
+
+    h1 { margin-top: 0; }
+
+    p { color: #b9bfd2; line-height: 1.5; }
+
+    label {
+      display: block;
+      margin: 17px 0 7px;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #555a73;
+      border-radius: 9px;
+      background: #171A27;
+      color: white;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 23px;
+      padding: 14px;
+      border: 0;
+      border-radius: 9px;
+      background: linear-gradient(110deg, #20D6C5, #9664F5);
+      color: #101321;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .5; }
+
+    #result {
+      margin-top: 18px;
+      overflow-wrap: anywhere;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>RoxySMP Admin</h1>
+    <p>Jednorázové vytvoření hlavního administrátorského účtu.</p>
+
+    <form id="setupForm">
+      <label for="secret">Inicializační tajný klíč</label>
+      <input id="secret" type="password" autocomplete="off" required>
+
+      <label for="username">Uživatelské jméno</label>
+      <input id="username" minlength="3" maxlength="32"
+        pattern="[A-Za-z0-9_-]+" required>
+
+      <label for="password">Heslo (minimálně 12 znaků)</label>
+      <input id="password" type="password"
+        minlength="12" maxlength="128" autocomplete="new-password" required>
+
+      <label for="confirm">Potvrzení hesla</label>
+      <input id="confirm" type="password"
+        minlength="12" maxlength="128" autocomplete="new-password" required>
+
+      <button id="submitButton" type="submit">
+        Vytvořit administrátora
+      </button>
+    </form>
+
+    <div id="result" role="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const API = "https://roxysmp-backend.roxysmp.workers.dev";
+
+    const form = document.getElementById("setupForm");
+    const result = document.getElementById("result");
+    const button = document.getElementById("submitButton");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const secret = document.getElementById("secret").value;
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const confirm = document.getElementById("confirm").value;
+
+      if (password !== confirm) {
+        result.textContent = "Hesla se neshodují.";
+        return;
+      }
+
+      if (password.length < 12) {
+        result.textContent = "Heslo musí mít alespoň 12 znaků.";
+        return;
+      }
+
+      button.disabled = true;
+      result.textContent = "Vytvářím účet…";
+
+      try {
+        const response = await fetch(API + "/api/admin/setup", {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Admin-Setup-Secret": secret
+          },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Vytvoření účtu se nezdařilo.");
+        }
+
+        form.reset();
+        form.style.display = "none";
+        result.textContent =
+          "Administrátorský účet byl úspěšně vytvořen. " +
+          "Inicializace je nyní uzavřena.";
+      } catch (error) {
+        result.textContent = error.message ||
+          "Nepodařilo se spojit se serverem.";
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
