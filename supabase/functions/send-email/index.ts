@@ -7,7 +7,7 @@ const EMAILJS_PUBLIC_KEY = "VVh5GHwDmXAkjNNor";
 const VERIFY_TEMPLATE_ID = "template_flp7pxs";
 const RESET_TEMPLATE_ID = "template_rcifsh4";
 const DEFAULT_REDIRECT = "https://bagetamc.github.io/roxysmp-web/ucet-supabase.html";
-const MAX_BODY_BYTES = 32_768;
+const MAX_BODY_BYTES = 20_480;
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -116,8 +116,7 @@ async function handleHook(event: Record<string, any>, privateKey: string): Promi
     action === "signup" ||
     action === "invite" ||
     action === "magiclink" ||
-    action === "email" ||
-    action === "reauthentication"
+    action === "email"
   ) {
     const url = verificationUrl(data.token_hash, action, redirect);
     await sendEmail(VERIFY_TEMPLATE_ID, {
