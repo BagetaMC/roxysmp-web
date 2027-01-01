@@ -8,18 +8,29 @@
   <script>
   (function(){
     document.documentElement.classList.add("auth-check");
-    window.roxySessionCheck=fetch("https://roxysmp-backend.roxysmp.workers.dev/api/account/me",{credentials:"include",cache:"no-store"})
-      .then(async response=>{
-        if(!response.ok) throw new Error("Session check failed");
-        return response.json();
-      });
-    window.roxySessionCheck.then(data=>{
-      if(data.authenticated&&data.user){
+    let settled = false;
+    const fallback = window.setTimeout(() => {
+      if (!settled) window.location.replace(new URL("ucet.html", window.location.href).href);
+    }, 5000);
+    window.roxySessionCheck = fetch("https://roxysmp-backend.roxysmp.workers.dev/api/account/me", {
+      credentials: "include", cache: "no-store"
+    }).then(async response => {
+      if (!response.ok) throw new Error("Session check failed");
+      return response.json();
+    });
+    window.roxySessionCheck.then(data => {
+      settled = true;
+      window.clearTimeout(fallback);
+      if (data && data.authenticated && data.user) {
         document.documentElement.classList.remove("auth-check");
-      }else{
-        window.location.replace("ucet.html");
+      } else {
+        window.location.replace(new URL("ucet.html", window.location.href).href);
       }
-    }).catch(()=>{window.location.replace("ucet.html");});
+    }).catch(() => {
+      settled = true;
+      window.clearTimeout(fallback);
+      window.location.replace(new URL("ucet.html", window.location.href).href);
+    });
   })();
   </script>
   <meta name="description" content="Oficiální web projektu RoxySMP. Informace o projektu, novinky, tým a komunitní přehled.">
@@ -42,7 +53,7 @@
       <a href="novinky.html">Novinky <b>↗</b></a>
       <a href="statistiky.html">Statistiky <b>↗</b></a>
       <a href="pravidla.html">Pravidla <b>↗</b></a>
-      <a href="admin.html">Administrace <b>↗</b></a>
+      <a href="admin.html" id="adminNavLink" hidden>Administrace <b>↗</b></a>
     </nav>
   </header>
 
