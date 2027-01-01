@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11131C"><meta name="robots" content="noindex,nofollow">
+<title>Správa administrátorů | RoxySMP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#11131c;--panel:#191c29;--purple:#9664f5;--turq:#20d6c5;--text:#f5f6fa;--muted:#a6a9b7;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 15%,#9664f51c,transparent 36%),radial-gradient(ellipse at 90% 80%,#20d6c512,transparent 35%),var(--bg);color:var(--text);font-family:"Exo 2",sans-serif}
+header{height:72px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}header a{color:var(--turq);font-weight:900;letter-spacing:2px;text-decoration:none}
+main{width:min(900px,calc(100% - 32px));margin:40px auto 70px}.heading{text-align:center;margin-bottom:25px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--turq);font-weight:800}.heading h1{font-size:clamp(32px,7vw,48px);margin:10px 0;background:linear-gradient(90deg,var(--turq),#b58aff);background-clip:text;-webkit-background-clip:text;color:transparent}.heading p{color:var(--muted);margin:0}
+.panel{padding:clamp(18px,4vw,28px);background:linear-gradient(145deg,#1d2030,#151824);border:1px solid var(--line);border-radius:18px}.status{display:none;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#11131c;font-size:14px;line-height:1.5}.status.show{display:block}.status.error{border-color:#e87979;color:#ffcaca}.status.success{border-color:#20d6c566;color:#b9fff4}
+.list{display:grid;gap:10px}.user{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px;border:1px solid var(--line);border-radius:12px;background:#11131c80}.user-info{min-width:0;flex:1}.nick{font-weight:800;font-size:16px;color:#d9c6ff;overflow-wrap:anywhere}.email{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:3px}.meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}.tag{padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px;font-weight:700}.tag.admin{color:var(--turq);border-color:#20d6c566}.tag.owner{color:#d8b8ff;border-color:#9664f566}
+button{border:0;border-radius:9px;padding:11px 14px;font:800 11px "Exo 2",sans-serif;letter-spacing:.5px;cursor:pointer}.grant{background:linear-gradient(100deg,#20d6c5,#6e9de9);color:#101321}.revoke{background:#3a2630;color:#ffc4ce;border:1px solid #e8797955}.logout{background:#30364c;color:white}.button-row{display:flex;justify-content:center;gap:10px;margin-top:20px}.empty{color:var(--muted);text-align:center;padding:22px}
+</style>
+</head>
+<body>
+<header><a href="index.html">ROXYSMP</a><button id="logout" class="logout" type="button">ODHLÁSIT</button></header>
+<main>
+<div class="heading"><div class="eyebrow">CHRÁNĚNÁ ZÓNA</div><h1>SPRÁVA ADMINŮ</h1><p>Správa administrátorských práv uživatelů RoxySMP.</p></div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<section class="panel">
+<div id="usersList" class="list"><p class="empty">Ověřuji přístup…</p></div>
+</section>
+<div class="button-row"><button id="reload" class="logout" type="button">OBNOVIT SEZNAM</button></div>
+</main>
+<script type="module">
+import { supabase } from "./supabase-client.js";
+const statusBox=document.getElementById("status");
+const list=document.getElementById("usersList");
+let currentUser=null;
+function status(message,type="success"){statusBox.textContent=message;statusBox.className="status show "+type;}
+function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=String(text);return el;}
+function formatDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?"":date.toLocaleDateString("cs-CZ");}
+async function loadUsers(){
+ list.replaceChildren(node("p","empty","Načítám seznam uživatelů…"));
+ const {data,error}=await supabase.rpc("admin_list_users");
+ if(error){list.replaceChildren();if(error.code==="42501"||error.message.toLowerCase().includes("forbidden"))status("Tento účet zatím nemá administrátorská práva.","error");else status("Seznam uživatelů se nepodařilo načíst: "+error.message,"error");return;}
+ if(!Array.isArray(data)||data.length===0){list.replaceChildren(node("p","empty","Zatím zde nejsou žádné účty."));return;}
+ list.replaceChildren();
+ for(const user of data){
+  const card=node("article","user");
+  const info=node("div","user-info");
+  info.append(node("div","nick",user.minecraft_nick||"Bez Minecraft nicku"));
+  info.append(node("div","email",user.email||"E-mail není dostupný"));
+  const meta=node("div","meta");
+  meta.append(node("span","tag",user.email_verified?"E-mail ověřen":"E-mail neověřen"));
+  meta.append(node("span","tag",user.account_status==="active"?"Aktivní":"Pozastavený"));
+  meta.append(node("span","tag","Vytvořen: "+formatDate(user.created_at)));
+  if(user.is_owner)meta.append(node("span","tag owner","VLASTNÍK"));
+  else if(user.is_admin)meta.append(node("span","tag admin","ADMIN"));
+  info.append(meta);card.append(info);
+  if(user.is_owner){card.append(node("span","tag owner","NEODEBRATELNÝ"));list.append(card);continue;}
+  const button=node("button",user.is_admin?"revoke":"grant",user.is_admin?"ODEBRAT ADMINA":"PŘIDAT ADMINA");
+  button.type="button";
+  button.disabled=user.account_status!=="active"&&!user.is_admin;
+  button.addEventListener("click",async()=>{
+   const action=user.is_admin?"odebrat administrátorská práva uživateli ":"přidat administrátorská práva uživateli ";
+   if(!window.confirm("Opravdu chceš "+action+(user.minecraft_nick||user.email)+"?"))return;
+   button.disabled=true;
+   const {error:changeError}=await supabase.rpc("admin_set_user_role",{p_target_user_id:user.user_id,p_make_admin:!user.is_admin});
+   if(changeError){status(changeError.message||"Změnu se nepodařilo uložit.","error");button.disabled=false;return;}
+   status(user.is_admin?"Administrátorská práva byla odebrána.":"Administrátorská práva byla přidána.");
+   await loadUsers();
+  });
+  card.append(button);list.append(card);
+ }
+}
+(async()=>{
+ const {data:{user},error}=await supabase.auth.getUser();
+ if(error||!user){location.replace("ucet-supabase.html");return;}
+ currentUser=user;
+ const {data:profile,error:profileError}=await supabase.from("profiles").select("status").eq("id",user.id).maybeSingle();
+ if(profileError||!profile||profile.status!=="active"){await supabase.auth.signOut({scope:"local"});location.replace("ucet-supabase.html");return;}
+ await loadUsers();
+})();
+document.getElementById("reload").addEventListener("click",()=>loadUsers().catch(()=>status("Seznam se nepodařilo obnovit.","error")));
+document.getElementById("logout").addEventListener("click",async()=>{await supabase.auth.signOut({scope:"local"});location.replace("ucet-supabase.html");});
+</script>
+</body></html>
