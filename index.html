@@ -5,32 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11131C">
   <style>html.auth-check body{visibility:hidden}</style>
-  <script>
-  (function(){
+  <script type="module">
+  import { supabase } from "./supabase-client.js";
+  (async function(){
     document.documentElement.classList.add("auth-check");
-    let settled = false;
-    const fallback = window.setTimeout(() => {
-      if (!settled) window.location.replace(new URL("ucet.html", window.location.href).href);
-    }, 5000);
-    window.roxySessionCheck = fetch("https://roxysmp-backend.roxysmp.workers.dev/api/account/me", {
-      credentials: "include", cache: "no-store"
-    }).then(async response => {
-      if (!response.ok) throw new Error("Session check failed");
-      return response.json();
-    });
-    window.roxySessionCheck.then(data => {
-      settled = true;
-      window.clearTimeout(fallback);
-      if (data && data.authenticated && data.user) {
-        document.documentElement.classList.remove("auth-check");
-      } else {
-        window.location.replace(new URL("ucet.html", window.location.href).href);
+    try {
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session?.user) throw new Error("No active session");
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("status")
+        .eq("id", session.user.id)
+        .maybeSingle();
+      if (profileError || !profile || profile.status !== "active") {
+        await supabase.auth.signOut({ scope: "local" });
+        throw new Error("Account unavailable");
       }
-    }).catch(() => {
-      settled = true;
-      window.clearTimeout(fallback);
-      window.location.replace(new URL("ucet.html", window.location.href).href);
-    });
+      document.documentElement.classList.remove("auth-check");
+    } catch {
+      window.location.replace(new URL("ucet-supabase.html", window.location.href).href);
+    }
   })();
   </script>
   <meta name="description" content="Oficiální web projektu RoxySMP. Informace o projektu, novinky, tým a komunitní přehled.">
