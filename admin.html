@@ -130,7 +130,9 @@
     const loginButton = document.getElementById("loginButton");
     const form = document.getElementById("loginForm");
     let categories = [];
-    let members = [];\n    let homeRecord = null;\n    let bans = [];
+    let members = [];
+    let homeRecord = null;
+    let bans = [];
 
     async function readResponse(response) {
       const data = await response.json().catch(() => ({}));
@@ -327,7 +329,8 @@
       const id="ban_"+crypto.randomUUID();
       try{await saveItem("banlist",id,{username,type,reason,date,expires},bans.length);for(const id of ["banUsername","banReason","banDate","banExpires"])document.getElementById(id).value="";await loadBanlist();setBanMessage("Trest byl přidán.",true)}catch(e){setBanMessage(e.message)}
     });
-\n    form.addEventListener("submit",async event=>{
+
+    form.addEventListener("submit",async event=>{
       event.preventDefault();message.classList.remove("ok");message.textContent="";loginButton.disabled=true;loginButton.textContent="OVĚŘUJI…";
       try{
         const data=await readResponse(await fetch(API+"/api/admin/login",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:document.getElementById("username").value.trim(),password:document.getElementById("password").value})}));
