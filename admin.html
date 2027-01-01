@@ -63,11 +63,10 @@
             <label for="memberUsername">Minecraft nick</label><input id="memberUsername" maxlength="16" placeholder="MinecraftNick">
             <label for="memberRole">Role / funkce</label><input id="memberRole" maxlength="60" placeholder="Developer">
             <label for="memberSince">V AT od</label><input id="memberSince" maxlength="40" placeholder="1. 1. 2027">
-            <label for="contactType">Kontakt</label>
-            <select id="contactType" style="width:100%;min-height:48px;padding:12px;border-radius:10px;background:#11131c;color:white;border:1px solid #ffffff20;font:inherit">
-              <option value="none">Bez kontaktu</option><option value="instagram">Instagram URL</option><option value="email">E-mail</option>
-            </select>
-            <label for="contactValue">Kontakt (volitelné)</label><input id="contactValue" maxlength="200" placeholder="https://instagram.com/... nebo e-mail">
+            <label for="contactInstagram">Instagram (volitelné)</label>
+            <input id="contactInstagram" maxlength="200" placeholder="https://instagram.com/uzivatel">
+            <label for="contactEmail">E-mail (volitelné)</label>
+            <input id="contactEmail" type="email" maxlength="254" placeholder="uzivatel@example.com">
             <button id="addMember" type="button">PŘIDAT ČLENA</button>
             <p class="message" id="teamMessage" role="status" aria-live="polite"></p>
             <div id="teamList" style="display:grid;gap:9px;margin-top:12px"></div>
@@ -195,18 +194,17 @@
       const username=document.getElementById("memberUsername").value.trim();
       const role=document.getElementById("memberRole").value.trim();
       const since=document.getElementById("memberSince").value.trim();
-      const contactType=document.getElementById("contactType").value;
-      const contactUrl=document.getElementById("contactValue").value.trim();
+      const contactInstagram=document.getElementById("contactInstagram").value.trim();
+      const contactEmail=document.getElementById("contactEmail").value.trim();
       if(!categoryId){setTeamMessage("Nejdřív vytvoř kategorii.");return}
       if(!/^[A-Za-z0-9_]{3,16}$/.test(username)){setTeamMessage("Minecraft nick musí mít 3–16 znaků (A–Z, 0–9, _).");return}
       if(!role||role.length>60||!since||since.length>40){setTeamMessage("Vyplň roli a datum (max. 60/40 znaků).");return}
-      if(contactType==="instagram"&&contactUrl){try{const u=new URL(contactUrl);if(u.protocol!=="https:"||!(u.hostname==="instagram.com"||u.hostname.endsWith(".instagram.com")))throw 0}catch{setTeamMessage("Zadej platný HTTPS odkaz na Instagram.");return}}
-      if(contactType==="email"&&contactUrl&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactUrl)){setTeamMessage("Zadej platný e-mail.");return}
-      if(contactType==="none"&&contactUrl){setTeamMessage("U kontaktu zvol Instagram, e-mail nebo Bez kontaktu.");return}
+      if(contactInstagram){try{const u=new URL(contactInstagram);if(u.protocol!=="https:"||!(u.hostname==="instagram.com"||u.hostname.endsWith(".instagram.com")))throw 0}catch{setTeamMessage("Zadej platný HTTPS odkaz na Instagram.");return}}
+      if(contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)){setTeamMessage("Zadej platný e-mail.");return}
       const id="mem_"+crypto.randomUUID();
       try{
-        await saveItem("team_members",id,{categoryId,username,role,since,contactType,contactUrl},members.length);
-        for(const el of ["memberUsername","memberRole","memberSince","contactValue"])document.getElementById(el).value="";
+        await saveItem("team_members",id,{categoryId,username,role,since,contactInstagram,contactEmail},members.length);
+        for(const el of ["memberUsername","memberRole","memberSince","contactInstagram","contactEmail"])document.getElementById(el).value="";
         await loadTeam();setTeamMessage("Člen uložen.",true);
       }catch(e){setTeamMessage(e.message)}
     });
