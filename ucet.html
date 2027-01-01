@@ -31,36 +31,15 @@ button{border:0;border-radius:10px;padding:14px 18px;font:800 13px "Exo 2",sans-
 <div id="authLayout" class="auth-wrap">
 <section id="loginPanel" class="panel auth-panel">
 <h2>Přihlášení</h2><p class="sub">Přihlas se ke svému RoxySMP účtu.</p>
-<form id="loginForm">
-<label for="loginEmail">E-mail</label><input id="loginEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
-<label for="loginPassword">Heslo</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>
-<button class="primary" type="submit">PŘIHLÁSIT SE</button>
-</form>
+<form id="loginForm"><label for="loginEmail">E-mail</label><input id="loginEmail" name="email" type="email" autocomplete="email" maxlength="254" required><label for="loginPassword">Heslo</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required><button class="primary" type="submit">PŘIHLÁSIT SE</button></form>
 <div class="auth-links"><button class="link-button" id="showForgot" type="button">Zapomněl/a jsi heslo?</button><span>Ještě nemáš účet? <button class="link-button" id="showRegister" type="button">Vytvoř si účet</button></span></div>
-<hr style="border:0;border-top:1px solid var(--line);margin:24px 0 14px">
-<h2 style="font-size:18px">Nedorazil ověřovací e-mail?</h2><p class="sub" style="margin-bottom:10px">Pošleme ti nový odkaz pro ověření adresy.</p>
+<hr style="border:0;border-top:1px solid var(--line);margin:24px 0 14px"><h2 style="font-size:18px">Nedorazil ověřovací e-mail?</h2><p class="sub" style="margin-bottom:10px">Pošleme ti nový odkaz pro ověření adresy.</p>
 <form id="resendForm"><label for="resendEmail">E-mail účtu</label><input id="resendEmail" name="email" type="email" autocomplete="email" maxlength="254" required><button class="secondary" type="submit">ZASLAT OVĚŘOVACÍ E-MAIL ZNOVU</button></form>
 </section>
-<section id="registerPanel" class="panel auth-panel" hidden>
-<button class="secondary back-link" id="showLoginFromRegister" type="button">← Zpět na přihlášení</button>
-<h2>Vytvořit účet</h2><p class="sub">Zaregistruj se pomocí e-mailu, hesla a Minecraft nicku.</p>
-<form id="registerForm">
-<label for="registerNick">Minecraft nick</label><input id="registerNick" name="minecraftNick" autocomplete="nickname" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" required>
-<label for="registerEmail">E-mail</label><input id="registerEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
-<label for="registerPassword">Heslo</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
-<div class="fine">Heslo musí mít alespoň 12 znaků. Minecraft nick slouží jako profilové jméno; sám o sobě nepotvrzuje vlastnictví Minecraft účtu.</div>
-<button class="primary" type="submit">VYTVOŘIT ÚČET</button>
-</form>
-</section>
-<section id="forgotPanel" class="panel auth-panel" hidden>
-<button class="secondary back-link" id="showLoginFromForgot" type="button">← Zpět na přihlášení</button>
-<h2>Obnova hesla</h2><p class="sub">Zadej e-mail svého účtu. Pošleme ti odkaz pro nastavení nového hesla.</p>
-<form id="forgotForm"><label for="forgotEmail">E-mail účtu</label><input id="forgotEmail" name="email" type="email" autocomplete="email" maxlength="254" required><button class="primary" type="submit">POSLAT ODKAZ PRO OBNOVU</button></form>
-</section>
-<section id="resetPanel" class="panel auth-panel" hidden>
-<h2>Nastavit nové heslo</h2><p class="sub">Zvol si nové bezpečné heslo.</p>
-<form id="resetForm"><label for="resetPassword">Nové heslo</label><input id="resetPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><label for="resetPasswordConfirm">Potvrdit nové heslo</label><input id="resetPasswordConfirm" name="passwordConfirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><button class="primary" type="submit">ULOŽIT NOVÉ HESLO</button></form>
-</section>
+<section id="registerPanel" class="panel auth-panel" hidden><button class="secondary back-link" id="showLoginFromRegister" type="button">← Zpět na přihlášení</button><h2>Vytvořit účet</h2><p class="sub">Zaregistruj se pomocí e-mailu, hesla a Minecraft nicku.</p>
+<form id="registerForm"><label for="registerNick">Minecraft nick</label><input id="registerNick" name="minecraftNick" autocomplete="nickname" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" required><label for="registerEmail">E-mail</label><input id="registerEmail" name="email" type="email" autocomplete="email" maxlength="254" required><label for="registerPassword">Heslo</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><div class="fine">Heslo musí mít alespoň 12 znaků. Minecraft nick slouží jako profilové jméno; sám o sobě nepotvrzuje vlastnictví Minecraft účtu.</div><button class="primary" type="submit">VYTVOŘIT ÚČET</button></form></section>
+<section id="forgotPanel" class="panel auth-panel" hidden><button class="secondary back-link" id="showLoginFromForgot" type="button">← Zpět na přihlášení</button><h2>Obnova hesla</h2><p class="sub">Zadej e-mail svého účtu. Pošleme ti odkaz pro nastavení nového hesla.</p><form id="forgotForm"><label for="forgotEmail">E-mail účtu</label><input id="forgotEmail" name="email" type="email" autocomplete="email" maxlength="254" required><button class="primary" type="submit">POSLAT ODKAZ PRO OBNOVU</button></form></section>
+<section id="resetPanel" class="panel auth-panel" hidden><h2>Nastavit nové heslo</h2><p class="sub">Zvol si nové bezpečné heslo.</p><form id="resetForm"><label for="resetPassword">Nové heslo</label><input id="resetPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><label for="resetPasswordConfirm">Potvrdit nové heslo</label><input id="resetPasswordConfirm" name="passwordConfirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><button class="primary" type="submit">ULOŽIT NOVÉ HESLO</button></form></section>
 </div>
 </main>
 <script>
@@ -69,6 +48,12 @@ const API="https://roxysmp-backend.roxysmp.workers.dev";
 const statusBox=document.getElementById("globalStatus");
 const authLayout=document.getElementById("authLayout");
 const accountView=document.getElementById("accountView");
+const loginPanel=document.getElementById("loginPanel");
+const registerPanel=document.getElementById("registerPanel");
+const forgotPanel=document.getElementById("forgotPanel");
+const resetPanel=document.getElementById("resetPanel");
+let resetToken="";
+function showPanel(name){loginPanel.hidden=name!=="login";registerPanel.hidden=name!=="register";forgotPanel.hidden=name!=="forgot";resetPanel.hidden=name!=="reset";clearStatus();}
 const loginPanel=document.getElementById("loginPanel");
 const registerPanel=document.getElementById("registerPanel");
 const forgotPanel=document.getElementById("forgotPanel");
@@ -101,6 +86,10 @@ async function loadAccount(){
   }
  }catch{}
 }
+document.getElementById("showRegister").addEventListener("click",()=>showPanel("register"));
+document.getElementById("showForgot").addEventListener("click",()=>showPanel("forgot"));
+document.getElementById("showLoginFromRegister").addEventListener("click",()=>showPanel("login"));
+document.getElementById("showLoginFromForgot").addEventListener("click",()=>showPanel("login"));
 document.getElementById("showRegister").addEventListener("click",()=>showPanel("register"));
 document.getElementById("showForgot").addEventListener("click",()=>showPanel("forgot"));
 document.getElementById("showLoginFromRegister").addEventListener("click",()=>showPanel("login"));
@@ -140,6 +129,16 @@ document.getElementById("resetForm").addEventListener("submit",async event=>{
  try{const result=await api("/api/account/reset-password",{token:resetToken,password});event.currentTarget.reset();resetToken="";history.replaceState(null,"",location.pathname);showPanel("login");showStatus(result.message||"Heslo bylo změněno. Nyní se přihlas.");}
  catch(error){showStatus(error.message,"error");}
  finally{button.disabled=false;}
+});
+document.getElementById("forgotForm").addEventListener("submit",async event=>{
+ event.preventDefault();clearStatus();const email=new FormData(event.currentTarget).get("email");const button=event.currentTarget.querySelector("button");button.disabled=true;
+ try{const result=await api("/api/account/forgot-password",{email});showStatus(result.message||"Pokud účet existuje, pošleme odkaz pro obnovu hesla.");}catch(error){showStatus(error.message,"error");}finally{button.disabled=false;}
+});
+document.getElementById("resetForm").addEventListener("submit",async event=>{
+ event.preventDefault();clearStatus();const form=new FormData(event.currentTarget);const password=form.get("password"),confirm=form.get("passwordConfirm");
+ if(password!==confirm){showStatus("Hesla se neshodují.","error");return;}
+ const button=event.currentTarget.querySelector("button");button.disabled=true;
+ try{const result=await api("/api/account/reset-password",{token:resetToken,password});event.currentTarget.reset();resetToken="";history.replaceState(null,"",location.pathname);showPanel("login");showStatus(result.message||"Heslo bylo změněno. Nyní se přihlas.");}catch(error){showStatus(error.message,"error");}finally{button.disabled=false;}
 });
 document.getElementById("resendForm").addEventListener("submit",async event=>{
  event.preventDefault();clearStatus();const email=new FormData(event.currentTarget).get("email");
