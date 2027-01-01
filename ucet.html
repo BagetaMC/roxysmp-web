@@ -53,25 +53,36 @@ const registerPanel=document.getElementById("registerPanel");
 const forgotPanel=document.getElementById("forgotPanel");
 const resetPanel=document.getElementById("resetPanel");
 let resetToken="";
-function showPanel(name){loginPanel.hidden=name!=="login";registerPanel.hidden=name!=="register";forgotPanel.hidden=name!=="forgot";resetPanel.hidden=name!=="reset";clearStatus();}
-const loginPanel=document.getElementById("loginPanel");
-const registerPanel=document.getElementById("registerPanel");
-const forgotPanel=document.getElementById("forgotPanel");
-const resetPanel=document.getElementById("resetPanel");
-let resetToken="";
-function showPanel(name){loginPanel.hidden=name!=="login";registerPanel.hidden=name!=="register";forgotPanel.hidden=name!=="forgot";resetPanel.hidden=name!=="reset";clearStatus();}
-function showStatus(message,type="success"){statusBox.textContent=message;statusBox.className="status show "+type;}
-function clearStatus(){statusBox.textContent="";statusBox.className="status";}
+
+function showPanel(name){
+ loginPanel.hidden=name!=="login";
+ registerPanel.hidden=name!=="register";
+ forgotPanel.hidden=name!=="forgot";
+ resetPanel.hidden=name!=="reset";
+ clearStatus();
+}
+function showStatus(message,type="success"){
+ statusBox.textContent=message;
+ statusBox.className="status show "+type;
+}
+function clearStatus(){
+ statusBox.textContent="";
+ statusBox.className="status";
+}
 async function api(path,body,csrf){
  const headers={"Content-Type":"application/json"};
  if(csrf)headers["X-CSRF-Token"]=csrf;
- const response=await fetch(API+path,{method:"POST",headers,credentials:"include",cache:"no-store",body:JSON.stringify(body||{})});
+ const response=await fetch(API+path,{
+  method:"POST",headers,credentials:"include",cache:"no-store",
+  body:JSON.stringify(body||{})
+ });
  const data=await response.json().catch(()=>({error:"Server vrátil neplatnou odpověď."}));
  if(!response.ok)throw new Error(data.error||"Požadavek se nepodařilo dokončit.");
  return data;
 }
 function showAccount(user){
- authLayout.style.display="none";accountView.classList.add("show");
+ authLayout.style.display="none";
+ accountView.classList.add("show");
  document.getElementById("accountNick").textContent=user.minecraftNick||"";
  document.getElementById("accountEmail").textContent=user.email||"";
 }
@@ -84,83 +95,104 @@ async function loadAccount(){
    if(data.csrfToken)sessionStorage.setItem("roxy_user_csrf",data.csrfToken);
    showAccount(data.user);
   }
- }catch{}
+ }catch(error){console.warn("Account session check failed");}
 }
+
 document.getElementById("showRegister").addEventListener("click",()=>showPanel("register"));
 document.getElementById("showForgot").addEventListener("click",()=>showPanel("forgot"));
 document.getElementById("showLoginFromRegister").addEventListener("click",()=>showPanel("login"));
 document.getElementById("showLoginFromForgot").addEventListener("click",()=>showPanel("login"));
-document.getElementById("showRegister").addEventListener("click",()=>showPanel("register"));
-document.getElementById("showForgot").addEventListener("click",()=>showPanel("forgot"));
-document.getElementById("showLoginFromRegister").addEventListener("click",()=>showPanel("login"));
-document.getElementById("showLoginFromForgot").addEventListener("click",()=>showPanel("login"));
+
 document.getElementById("registerForm").addEventListener("submit",async event=>{
  event.preventDefault();clearStatus();
  const form=new FormData(event.currentTarget);
  const button=event.currentTarget.querySelector("button");button.disabled=true;
  try{
-  const result=await api("/api/account/register",{email:form.get("email"),minecraftNick:form.get("minecraftNick"),password:form.get("password")});
-  event.currentTarget.reset();showStatus(result.message||"Zkontroluj e-mail a ověř svou adresu.");
+  const result=await api("/api/account/register",{
+   email:form.get("email"),minecraftNick:form.get("minecraftNick"),password:form.get("password")
+  });
+  event.currentTarget.reset();
+  showStatus(result.message||"Zkontroluj e-mail a ověř svou adresu.");
  }catch(error){showStatus(error.message,"error");}
  finally{button.disabled=false;}
 });
+
 document.getElementById("loginForm").addEventListener("submit",async event=>{
  event.preventDefault();clearStatus();
- const form=new FormData(event.currentTarget);const button=event.currentTarget.querySelector("button");button.disabled=true;
+ const form=new FormData(event.currentTarget);
+ const button=event.currentTarget.querySelector("button");button.disabled=true;
  try{
-  const result=await api("/api/account/login",{email:form.get("email"),password:form.get("password")});
+  const result=await api("/api/account/login",{
+   email:form.get("email"),password:form.get("password")
+  });
   if(result.csrfToken)sessionStorage.setItem("roxy_user_csrf",result.csrfToken);
-  showAccount(result.user);showStatus("Přihlášení proběhlo úspěšně.");
+  showAccount(result.user);
+  showStatus("Přihlášení proběhlo úspěšně.");
  }catch(error){showStatus(error.message,"error");}
  finally{button.disabled=false;}
 });
-document.getElementById("forgotForm").addEventListener("submit",async event=>{
- event.preventDefault();clearStatus();const email=new FormData(event.currentTarget).get("email");
+
+document.getElementById("resendForm").addEventListener("submit",async event=>{
+ event.preventDefault();clearStatus();
+ const email=new FormData(event.currentTarget).get("email");
  const button=event.currentTarget.querySelector("button");button.disabled=true;
- try{const result=await api("/api/account/forgot-password",{email});showStatus(result.message||"Pokud účet existuje, pošleme odkaz pro obnovu hesla.");}
- catch(error){showStatus(error.message,"error");}
+ try{
+  const result=await api("/api/account/resend-verification",{email});
+  showStatus(result.message||"Pokud účet čeká na ověření, pošleme nový e-mail.");
+ }catch(error){showStatus(error.message,"error");}
  finally{button.disabled=false;}
 });
+
+document.getElementById("forgotForm").addEventListener("submit",async event=>{
+ event.preventDefault();clearStatus();
+ const email=new FormData(event.currentTarget).get("email");
+ const button=event.currentTarget.querySelector("button");button.disabled=true;
+ try{
+  const result=await api("/api/account/forgot-password",{email});
+  showStatus(result.message||"Pokud účet existuje, pošleme odkaz pro obnovu hesla.");
+ }catch(error){showStatus(error.message,"error");}
+ finally{button.disabled=false;}
+});
+
 document.getElementById("resetForm").addEventListener("submit",async event=>{
- event.preventDefault();clearStatus();const form=new FormData(event.currentTarget);
+ event.preventDefault();clearStatus();
+ const form=new FormData(event.currentTarget);
  const password=form.get("password"),confirm=form.get("passwordConfirm");
  if(password!==confirm){showStatus("Hesla se neshodují.","error");return;}
  const button=event.currentTarget.querySelector("button");button.disabled=true;
- try{const result=await api("/api/account/reset-password",{token:resetToken,password});event.currentTarget.reset();resetToken="";history.replaceState(null,"",location.pathname);showPanel("login");showStatus(result.message||"Heslo bylo změněno. Nyní se přihlas.");}
- catch(error){showStatus(error.message,"error");}
+ try{
+  const result=await api("/api/account/reset-password",{token:resetToken,password});
+  event.currentTarget.reset();resetToken="";
+  history.replaceState(null,"",location.pathname);
+  showPanel("login");
+  showStatus(result.message||"Heslo bylo změněno. Nyní se přihlas.");
+ }catch(error){showStatus(error.message,"error");}
  finally{button.disabled=false;}
 });
-document.getElementById("forgotForm").addEventListener("submit",async event=>{
- event.preventDefault();clearStatus();const email=new FormData(event.currentTarget).get("email");const button=event.currentTarget.querySelector("button");button.disabled=true;
- try{const result=await api("/api/account/forgot-password",{email});showStatus(result.message||"Pokud účet existuje, pošleme odkaz pro obnovu hesla.");}catch(error){showStatus(error.message,"error");}finally{button.disabled=false;}
-});
-document.getElementById("resetForm").addEventListener("submit",async event=>{
- event.preventDefault();clearStatus();const form=new FormData(event.currentTarget);const password=form.get("password"),confirm=form.get("passwordConfirm");
- if(password!==confirm){showStatus("Hesla se neshodují.","error");return;}
- const button=event.currentTarget.querySelector("button");button.disabled=true;
- try{const result=await api("/api/account/reset-password",{token:resetToken,password});event.currentTarget.reset();resetToken="";history.replaceState(null,"",location.pathname);showPanel("login");showStatus(result.message||"Heslo bylo změněno. Nyní se přihlas.");}catch(error){showStatus(error.message,"error");}finally{button.disabled=false;}
-});
-document.getElementById("resendForm").addEventListener("submit",async event=>{
- event.preventDefault();clearStatus();const email=new FormData(event.currentTarget).get("email");
- const button=event.currentTarget.querySelector("button");button.disabled=true;
- try{const result=await api("/api/account/resend-verification",{email});showStatus(result.message);}
- catch(error){showStatus(error.message,"error");}
- finally{button.disabled=false;}
-});
+
 document.getElementById("logoutButton").addEventListener("click",async()=>{
  const csrf=sessionStorage.getItem("roxy_user_csrf")||"";
  try{
-  await api("/api/account/logout",{},csrf);sessionStorage.removeItem("roxy_user_csrf");
-  accountView.classList.remove("show");authLayout.style.display="grid";showStatus("Byl/a jsi odhlášen/a.");
+  await api("/api/account/logout",{},csrf);
+  sessionStorage.removeItem("roxy_user_csrf");
+  accountView.classList.remove("show");
+  authLayout.style.display="";
+  showPanel("login");
+  showStatus("Byl/a jsi odhlášen/a.");
  }catch(error){showStatus(error.message,"error");}
 });
+
 (async()=>{
- const params=new URLSearchParams(location.search);const token=params.get("verify");resetToken=params.get("reset")||"";
- if(resetToken){showPanel("reset");}
- if(token){
+ const params=new URLSearchParams(location.search);
+ const verifyToken=params.get("verify");
+ resetToken=params.get("reset")||"";
+ if(resetToken)showPanel("reset");
+ if(verifyToken){
   history.replaceState(null,"",location.pathname);
-  try{const result=await api("/api/account/verify-email",{token});showStatus(result.message);}
-  catch(error){showStatus(error.message,"error");}
+  try{
+   const result=await api("/api/account/verify-email",{token:verifyToken});
+   showStatus(result.message||"E-mail byl ověřen. Nyní se můžeš přihlásit.");
+  }catch(error){showStatus(error.message,"error");}
  }
  await loadAccount();
 })();
