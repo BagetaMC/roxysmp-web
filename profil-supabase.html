@@ -46,6 +46,8 @@ async function load(){
  if(profileError||!profile){status("Nepodařilo se načíst profil. Obnov stránku.","error");return;}
  if(profile.status!=="active"){await supabase.auth.signOut({scope:"local"});location.replace("ucet-supabase.html?account=suspended");return;}
  document.getElementById("nickDisplay").textContent=profile.minecraft_nick;
+ const profileLink=document.getElementById("profileNavLink");
+ if(profileLink)profileLink.textContent=profile.minecraft_nick;
  document.getElementById("newNick").value=profile.minecraft_nick;
  document.getElementById("emailDisplay").textContent=user.email||"";
  document.getElementById("profileGrid").hidden=false;
