@@ -127,8 +127,7 @@ document.getElementById("loginForm").addEventListener("submit",async event=>{
    email:form.get("email"),password:form.get("password")
   });
   if(result.csrfToken)sessionStorage.setItem("roxy_user_csrf",result.csrfToken);
-  showAccount(result.user);
-  showStatus("Přihlášení proběhlo úspěšně.");
+  window.location.href="index.html";
  }catch(error){showStatus(error.message,"error");}
  finally{button.disabled=false;}
 });
@@ -189,6 +188,12 @@ document.getElementById("logoutButton").addEventListener("click",async()=>{
  const verifyToken=params.get("verify");
  resetToken=params.get("reset")||"";
  if(resetToken)showPanel("reset");
+ const changeEmailToken=params.get("changeEmail");
+ if(changeEmailToken){
+  history.replaceState(null,"",location.pathname);
+  try{const result=await api("/api/account/confirm-email-change",{token:changeEmailToken});showStatus(result.message||"E-mail byl změněn. Přihlas se znovu.");}
+  catch(error){showStatus(error.message,"error");}
+ }
  if(verifyToken){
   history.replaceState(null,"",location.pathname);
   try{
