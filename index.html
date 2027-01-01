@@ -4,11 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11131C">
+  <style>html.auth-check body{visibility:hidden}</style>
+  <script>
+  (function(){
+    document.documentElement.classList.add("auth-check");
+    fetch("https://roxysmp-backend.roxysmp.workers.dev/api/account/me",{credentials:"include",cache:"no-store"})
+      .then(async response=>{
+        if(!response.ok) throw new Error("Session check failed");
+        const data=await response.json();
+        if(data.authenticated&&data.user){
+          document.documentElement.classList.remove("auth-check");
+        }else{
+          window.location.replace("ucet.html");
+        }
+      })
+      .catch(()=>document.documentElement.classList.remove("auth-check"));
+  })();
+  </script>
   <meta name="description" content="Oficiální web projektu RoxySMP. Informace o projektu, novinky, tým a komunitní přehled.">
   <title>RoxySMP — Oficiální web</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=profile-header-2">
-  <script src="script.js?v=profile-header-2" defer></script>
+  <script src="script.js?v=entry-gate-1" defer></script>
 </head>
 <body>
   <header class="site-header">
