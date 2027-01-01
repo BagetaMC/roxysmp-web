@@ -90,3 +90,23 @@ if (year) year.textContent = String(new Date().getFullYear());
     }
   }catch(error){console.warn("Homepage content unavailable; using built-in defaults.")}
 })();
+
+
+// RoxySMP user navigation: the Worker session is authoritative.
+(async function loadUserNavigation(){
+ const API_URL="https://roxysmp-backend.roxysmp.workers.dev";
+ const loginLink=document.getElementById("accountNavLink");
+ const profileLink=document.getElementById("profileNavLink");
+ if(!loginLink||!profileLink)return;
+ try{
+  const response=await fetch(API_URL+"/api/account/me",{credentials:"include",cache:"no-store"});
+  if(!response.ok)return;
+  const data=await response.json();
+  if(data.authenticated&&data.user){
+   if(data.csrfToken)sessionStorage.setItem("roxy_user_csrf",data.csrfToken);
+   loginLink.hidden=true;
+   profileLink.hidden=false;
+   profileLink.innerHTML="<span>07</span> "+String(data.user.minecraftNick||"Můj profil")+" <b>↗</b>";
+  }
+ }catch(error){console.warn("User navigation unavailable");}
+})();
