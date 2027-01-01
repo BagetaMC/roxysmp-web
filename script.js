@@ -65,6 +65,35 @@ discordTargets.forEach(link => {
     });
   }
 });
+// Shared support contacts are rendered in every public-page footer.
+(function addSupportContacts(){
+ const footer=document.querySelector(".site-footer");
+ if(!footer || footer.querySelector(".footer-contact"))return;
+ const section=document.createElement("section");
+ section.className="footer-contact";
+ section.setAttribute("aria-label","Kontakt při problémech");
+ const heading=document.createElement("h2");
+ heading.textContent="Potřebuješ pomoc?";
+ const info=document.createElement("p");
+ info.append("V případě problémů napiš na ");
+ const email=document.createElement("a");
+ email.href="mailto:info.roxysmp@gmail.com";
+ email.textContent="info.roxysmp@gmail.com";
+ info.append(email,".");
+ const people=document.createElement("p");
+ people.className="footer-contact-people";
+ people.append("Nebo kontaktuj majitelku či zpracovatele webu: ");
+ const owner=document.createElement("strong");
+ owner.textContent="Majitelka — @lilly_.ryu";
+ const separator=document.createTextNode(" · ");
+ const creator=document.createElement("strong");
+ creator.textContent="Zpracovatel webu — @bagetamc_";
+ people.append(owner,separator,creator);
+ section.append(heading,info,people);
+ const credit=footer.querySelector(".footer-credit");
+ if(credit)footer.insertBefore(section,credit);else footer.append(section);
+})();
+
 const year = document.querySelector("#year");
 if (year) year.textContent = String(new Date().getFullYear());
 // Public homepage content is read-only. All writes are handled by the authenticated Worker API.
