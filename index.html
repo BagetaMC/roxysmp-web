@@ -14,12 +14,17 @@
       if (userError || !user) throw new Error("No valid authenticated user");
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
-        .select("status")
+        .select("minecraft_nick,status")
         .eq("id", user.id)
         .maybeSingle();
       if (profileError || !profile || profile.status !== "active") {
         await supabase.auth.signOut({ scope: "local" });
         throw new Error("Account unavailable");
+      }
+      const profileLink = document.getElementById("profileNavLink");
+      if (profileLink && profile.minecraft_nick) {
+        profileLink.textContent = profile.minecraft_nick;
+        profileLink.href = "profil-supabase.html";
       }
       document.documentElement.classList.remove("auth-check");
     } catch {
