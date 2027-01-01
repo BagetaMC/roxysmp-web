@@ -55,6 +55,6 @@ Keep email confirmation enabled.
 
 - Signup/verification and password recovery use the existing EmailJS templates.
 - Email change supports Supabase's one-token and two-token secure email change modes.
-- Notification-only events (for example password-changed notifications) are acknowledged but not emailed until dedicated templates are configured.
+- Notification-only events (for example password-changed notifications) are acknowledged but not emailed until dedicated templates are configured. Reauthentication OTP emails also need a dedicated code-based template; the current account/profile pages do not invoke that flow.
 - EmailJS limits sending to one request per second; two-address secure email changes are sent sequentially with a delay.
 - A successful hook response is returned only after EmailJS accepts the message. A provider failure returns an error so Auth does not falsely report that an email was sent.
