@@ -105,13 +105,14 @@ document.getElementById("showLoginFromForgot").addEventListener("click",()=>show
 
 document.getElementById("registerForm").addEventListener("submit",async event=>{
  event.preventDefault();clearStatus();
- const form=new FormData(event.currentTarget);
- const button=event.currentTarget.querySelector("button");button.disabled=true;
+ const formElement=event.currentTarget;
+ const form=new FormData(formElement);
+ const button=formElement.querySelector("button");button.disabled=true;
  try{
   const result=await api("/api/account/register",{
    email:form.get("email"),minecraftNick:form.get("minecraftNick"),password:form.get("password")
   });
-  event.currentTarget.reset();
+  formElement.reset();
   showStatus(result.message||"Zkontroluj e-mail a ověř svou adresu.");
  }catch(error){showStatus(error.message,"error");}
  finally{button.disabled=false;}
@@ -156,13 +157,14 @@ document.getElementById("forgotForm").addEventListener("submit",async event=>{
 
 document.getElementById("resetForm").addEventListener("submit",async event=>{
  event.preventDefault();clearStatus();
- const form=new FormData(event.currentTarget);
+ const formElement=event.currentTarget;
+ const form=new FormData(formElement);
  const password=form.get("password"),confirm=form.get("passwordConfirm");
  if(password!==confirm){showStatus("Hesla se neshodují.","error");return;}
- const button=event.currentTarget.querySelector("button");button.disabled=true;
+ const button=formElement.querySelector("button");button.disabled=true;
  try{
   const result=await api("/api/account/reset-password",{token:resetToken,password});
-  event.currentTarget.reset();resetToken="";
+  formElement.reset();resetToken="";
   history.replaceState(null,"",location.pathname);
   showPanel("login");
   showStatus(result.message||"Heslo bylo změněno. Nyní se přihlas.");
