@@ -8,17 +8,18 @@
   <script>
   (function(){
     document.documentElement.classList.add("auth-check");
-    fetch("https://roxysmp-backend.roxysmp.workers.dev/api/account/me",{credentials:"include",cache:"no-store"})
+    window.roxySessionCheck=fetch("https://roxysmp-backend.roxysmp.workers.dev/api/account/me",{credentials:"include",cache:"no-store"})
       .then(async response=>{
         if(!response.ok) throw new Error("Session check failed");
-        const data=await response.json();
-        if(data.authenticated&&data.user){
-          document.documentElement.classList.remove("auth-check");
-        }else{
-          window.location.replace("ucet.html");
-        }
-      })
-      .catch(()=>document.documentElement.classList.remove("auth-check"));
+        return response.json();
+      });
+    window.roxySessionCheck.then(data=>{
+      if(data.authenticated&&data.user){
+        document.documentElement.classList.remove("auth-check");
+      }else{
+        window.location.replace("ucet.html");
+      }
+    }).catch(()=>document.documentElement.classList.remove("auth-check"));
   })();
   </script>
   <meta name="description" content="Oficiální web projektu RoxySMP. Informace o projektu, novinky, tým a komunitní přehled.">
