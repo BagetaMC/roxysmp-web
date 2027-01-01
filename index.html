@@ -10,12 +10,12 @@
   (async function(){
     document.documentElement.classList.add("auth-check");
     try {
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError || !session?.user) throw new Error("No active session");
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) throw new Error("No valid authenticated user");
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("status")
-        .eq("id", session.user.id)
+        .eq("id", user.id)
         .maybeSingle();
       if (profileError || !profile || profile.status !== "active") {
         await supabase.auth.signOut({ scope: "local" });
