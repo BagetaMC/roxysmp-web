@@ -81,7 +81,10 @@ async function loadAccount(){
   const response=await fetch(API+"/api/account/me",{credentials:"include",cache:"no-store"});
   if(!response.ok)return;
   const data=await response.json();
-  if(data.authenticated&&data.user)showAccount(data.user);
+  if(data.authenticated&&data.user){
+   if(data.csrfToken)sessionStorage.setItem("roxy_user_csrf",data.csrfToken);
+   showAccount(data.user);
+  }
  }catch{}
 }
 document.getElementById("registerForm").addEventListener("submit",async event=>{
