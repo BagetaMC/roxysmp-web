@@ -75,6 +75,8 @@
             <img id="skinPreview" alt="Náhled vyříznuté hlavy" hidden style="width:72px;height:72px;image-rendering:pixelated;border-radius:12px;margin-top:10px;border:1px solid var(--line)">
             <label for="contactInstagram">Instagram (volitelné)</label>
             <input id="contactInstagram" maxlength="200" placeholder="https://instagram.com/uzivatel">
+            <label for="contactDiscord">Discord (volitelné)</label>
+            <input id="contactDiscord" type="url" maxlength="200" placeholder="https://discord.com/users/ID nebo https://discord.gg/pozvanka">
             <label for="contactEmail">E-mail (volitelné)</label>
             <input id="contactEmail" type="email" maxlength="254" placeholder="uzivatel@example.com">
             <button id="addMember" type="button">PŘIDAT ČLENA</button>
@@ -331,17 +333,19 @@
       const role=document.getElementById("memberRole").value.trim();
       const since=document.getElementById("memberSince").value.trim();
       const contactInstagram=document.getElementById("contactInstagram").value.trim();
+      const contactDiscord=document.getElementById("contactDiscord").value.trim();
       const contactEmail=document.getElementById("contactEmail").value.trim();
       if(!categoryId){setTeamMessage("Nejdřív vytvoř kategorii.");return}
       if(!/^[A-Za-z0-9_]{3,16}$/.test(username)){setTeamMessage("Minecraft nick musí mít 3–16 znaků (A–Z, 0–9, _).");return}
       if(!role||role.length>60||!since||since.length>40){setTeamMessage("Vyplň roli a datum (max. 60/40 znaků).");return}
       if(contactInstagram){try{const u=new URL(contactInstagram);if(u.protocol!=="https:"||!(u.hostname==="instagram.com"||u.hostname.endsWith(".instagram.com")))throw 0}catch{setTeamMessage("Zadej platný HTTPS odkaz na Instagram.");return}}
+      if(contactDiscord){try{const u=new URL(contactDiscord);const host=u.hostname.toLowerCase();if(u.protocol!=="https:"||!(host==="discord.com"||host==="www.discord.com"||host==="discord.gg")||u.username||u.password)throw 0}catch{setTeamMessage("Zadej platný HTTPS odkaz na Discord (discord.com nebo discord.gg).");return}}
       if(contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)){setTeamMessage("Zadej platný e-mail.");return}
       const id="mem_"+crypto.randomUUID();
       try{
-        await saveItem("team_members",id,{categoryId,username,role,since,contactInstagram,contactEmail,skinAvatar:pendingSkinAvatar},members.length);
+        await saveItem("team_members",id,{categoryId,username,role,since,contactInstagram,contactDiscord,contactEmail,skinAvatar:pendingSkinAvatar},members.length);
         pendingSkinAvatar="";document.getElementById("memberSkin").value="";document.getElementById("skinPreview").hidden=true;
-        for(const el of ["memberUsername","memberRole","memberSince","contactInstagram","contactEmail"])document.getElementById(el).value="";
+        for(const el of ["memberUsername","memberRole","memberSince","contactInstagram","contactDiscord","contactEmail"])document.getElementById(el).value="";
         await loadTeam();setTeamMessage("Člen uložen.",true);
       }catch(e){setTeamMessage(e.message)}
     });
