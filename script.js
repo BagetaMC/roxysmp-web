@@ -84,10 +84,10 @@ discordTargets.forEach(link => {
  people.className="footer-contact-people";
  people.append("Nebo kontaktuj majitelku či zpracovatele webu: ");
  const owner=document.createElement("strong");
- owner.textContent="Majitelka — @lilly_.ryu";
+ owner.textContent="Discord majitelky: @lilly_.ryu";
  const separator=document.createTextNode(" · ");
  const creator=document.createElement("strong");
- creator.textContent="Zpracovatel webu — @bagetamc_";
+ creator.textContent="Discord zpracovatele webu: @bagetamc_";
  people.append(owner,separator,creator);
  section.append(heading,info,people);
  const credit=footer.querySelector(".footer-credit");
