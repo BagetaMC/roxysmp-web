@@ -91,9 +91,7 @@
               <div><label for="homeFeature3Title">Karta 3 — nadpis</label><input id="homeFeature3Title" maxlength="70"><label for="homeFeature3Text">Karta 3 — text</label><textarea id="homeFeature3Text" maxlength="300" rows="2"></textarea></div>
               <div><label for="homeFeature4Title">Karta 4 — nadpis</label><input id="homeFeature4Title" maxlength="70"><label for="homeFeature4Text">Karta 4 — text</label><textarea id="homeFeature4Text" maxlength="300" rows="2"></textarea></div>
             </div>
-            <label for="homeCtaTitle">Nadpis spodní výzvy</label><input id="homeCtaTitle" maxlength="100">
-            <label for="homeCtaText">Text spodní výzvy</label><textarea id="homeCtaText" maxlength="300" rows="2"></textarea>
-            <button id="saveHome" type="button">ULOŽIT HOMEPAGE</button>
+                        <button id="saveHome" type="button">ULOŽIT HOMEPAGE</button>
             <p class="message" id="homeMessage" role="status" aria-live="polite"></p>
           </div>
         </div>
@@ -284,7 +282,7 @@
       }catch(e){setTeamMessage(e.message)}
     });
 
-    const homeFields = ["homeHeroCopy","homeWhyIntro","homeFeature1Title","homeFeature1Text","homeFeature2Title","homeFeature2Text","homeFeature3Title","homeFeature3Text","homeFeature4Title","homeFeature4Text","homeCtaTitle","homeCtaText"];
+    const homeFields = ["homeHeroCopy","homeWhyIntro","homeFeature1Title","homeFeature1Text","homeFeature2Title","homeFeature2Text","homeFeature3Title","homeFeature3Text","homeFeature4Title","homeFeature4Text"];
     const homeDefaults = {
       heroCopy:"Vítej na RoxySMP — Minecraft serveru, kde na tebe čekají dungeony, vlastní itemy a prostor pro pořádné dobrodružství.",
       whyIntro:"Stavíme na kvalitním technickém zázemí, vlastním obsahu a prostředí, kam se rád vracíš.",
@@ -292,21 +290,20 @@
       feature2Title:"Dungeony",feature2Text:"Prozkoumáváš dungeony, překonáváš výzvy a vydáváš se za novými dobrodružstvími.",
       feature3Title:"Custom itemy",feature3Text:"Vlastní herní předměty, které dodají světu RoxySMP osobitý charakter.",
       feature4Title:"Kvalitní hosting",feature4Text:"Využíváme kvalitní hostingové zázemí pro stabilní provoz serveru. Aternos nepoužíváme.",
-      ctaTitle:"Staň se součástí RoxySMP.",ctaText:"Sleduj novinky, zapoj se do dění a buď součástí naší komunity."
     };
     function setField(id,value){document.getElementById(id).value=typeof value==="string"?value:""}
     async function loadHome(){
       const items=await getSection("home");
       homeRecord=items.find(x=>x.itemId==="homepage")||null;
       const p=homeRecord&&homeRecord.payload&&typeof homeRecord.payload==="object"?homeRecord.payload:homeDefaults;
-      const vals=[p.heroCopy??homeDefaults.heroCopy,p.whyIntro??homeDefaults.whyIntro,p.feature1Title??homeDefaults.feature1Title,p.feature1Text??homeDefaults.feature1Text,p.feature2Title??homeDefaults.feature2Title,p.feature2Text??homeDefaults.feature2Text,p.feature3Title??homeDefaults.feature3Title,p.feature3Text??homeDefaults.feature3Text,p.feature4Title??homeDefaults.feature4Title,p.feature4Text??homeDefaults.feature4Text,p.ctaTitle??homeDefaults.ctaTitle,p.ctaText??homeDefaults.ctaText];
+      const vals=[p.heroCopy??homeDefaults.heroCopy,p.whyIntro??homeDefaults.whyIntro,p.feature1Title??homeDefaults.feature1Title,p.feature1Text??homeDefaults.feature1Text,p.feature2Title??homeDefaults.feature2Title,p.feature2Text??homeDefaults.feature2Text,p.feature3Title??homeDefaults.feature3Title,p.feature3Text??homeDefaults.feature3Text,p.feature4Title??homeDefaults.feature4Title,p.feature4Text??homeDefaults.feature4Text];
       homeFields.forEach((id,i)=>setField(id,vals[i]));
     }
     function setHomeMessage(t,ok=false){const el=document.getElementById("homeMessage");el.textContent=t;el.classList.toggle("ok",ok)}
     document.getElementById("saveHome").addEventListener("click",async()=>{
       const values=homeFields.map(id=>document.getElementById(id).value.trim());
       if(values.some(v=>!v)){setHomeMessage("Vyplň všechna pole homepage.");return}
-      const payload={heroCopy:values[0],whyIntro:values[1],feature1Title:values[2],feature1Text:values[3],feature2Title:values[4],feature2Text:values[5],feature3Title:values[6],feature3Text:values[7],feature4Title:values[8],feature4Text:values[9],ctaTitle:values[10],ctaText:values[11]};
+      const payload={heroCopy:values[0],whyIntro:values[1],feature1Title:values[2],feature1Text:values[3],feature2Title:values[4],feature2Text:values[5],feature3Title:values[6],feature3Text:values[7],feature4Title:values[8],feature4Text:values[9]};
       try{await saveItem("home","homepage",payload,0);await loadHome();setHomeMessage("Homepage byla uložena.",true)}catch(e){setHomeMessage(e.message)}
     });
     function setBanMessage(t,ok=false){const el=document.getElementById("banMessage");el.textContent=t;el.classList.toggle("ok",ok)}
