@@ -77,7 +77,13 @@ if (year) year.textContent = String(new Date().getFullYear());
     const item=(data.items||[]).find(x=>x.itemId==="homepage");
     const p=item&&item.payload;
     if(!p||typeof p!=="object")return;
-    const mapping={homeHeroCopy:"heroCopy",homeWhyIntro:"whyIntro",homeFeature1Title:"feature1Title",homeFeature1Text:"feature1Text",homeFeature2Title:"feature2Title",homeFeature2Text:"feature2Text",homeFeature3Title:"feature3Title",homeFeature3Text:"feature3Text",homeFeature4Title:"feature4Title",homeFeature4Text:"feature4Text",homeCtaTitle:"ctaTitle",homeCtaText:"ctaText"};
+    const storySection=document.getElementById("originStorySection");
+    const storyText=document.getElementById("originStoryText");
+    if(storySection&&storyText&&typeof p.originStory==="string"&&p.originStory.trim()){
+      storyText.textContent=p.originStory.trim();
+      storySection.hidden=false;
+    }
+    const mapping={homeHeroCopy:"heroCopy",homeWhyIntro:"whyIntro",homeFeature1Title:"feature1Title",homeFeature1Text:"feature1Text",homeFeature2Title:"feature2Title",homeFeature2Text:"feature2Text",homeFeature3Title:"feature3Title",homeFeature3Text:"feature3Text",homeFeature4Title:"feature4Title",homeFeature4Text:"feature4Text"};
     for(const [id,key] of Object.entries(mapping)){
       const el=document.getElementById(id);
       if(el&&typeof p[key]==="string")el.textContent=p[key];
