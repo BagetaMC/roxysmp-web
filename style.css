@@ -869,3 +869,13 @@ h1, h2, h3, .section-heading h2, .subpage-head h1,
 .footer-credit{margin:3px 0 0;color:#92929d;font-size:11px;letter-spacing:.2px}
 .footer-credit span{color:#9664f5}.footer-credit strong{color:#d8d8e2;font-weight:700}
 @media(max-width:650px){.site-footer{min-height:275px;padding:38px 18px 28px;gap:14px}.footer-social{width:42px;height:42px}}
+
+
+/* RoxySMP origin story section */
+.origin-section{width:min(1120px,calc(100% - 44px));margin:0 auto;padding:0 0 100px}
+.origin-section[hidden]{display:none}
+.origin-card{padding:clamp(26px,5vw,48px);border:1px solid rgba(150,100,245,.25);border-radius:18px;background:linear-gradient(145deg,#222538,#191c29);box-shadow:0 18px 55px rgba(0,0,0,.14)}
+.origin-card .eyebrow{margin-bottom:12px}
+.origin-card h2{margin:0 0 18px;font:700 clamp(29px,4.5vw,43px)/1.12 var(--display);letter-spacing:-1.2px}
+.origin-story-text{max-width:850px;margin:0;color:#c1c3cf;font-size:15px;line-height:1.9;white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:1100px){.origin-section{width:100%;padding:0 20px 65px}.origin-card{padding:25px 22px}.origin-story-text{font-size:14px;line-height:1.85}}
