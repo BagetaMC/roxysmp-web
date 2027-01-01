@@ -1,5 +1,5 @@
 const SERVER_IP = "idk.cz";
-const DISCORD_URL = "DOPLŇ_DISCORD_ODKAZ";
+const DISCORD_URL = "https://discord.gg/4ZHkEy7Je5";
 const menuToggle = document.querySelector("#menuToggle");
 const menu = document.querySelector("#mainNav");
 const menuClose = document.querySelector("#menuClose");
