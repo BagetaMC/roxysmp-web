@@ -78,6 +78,15 @@
       if(instagram){
         try{const u=new URL(instagram);if(u.protocol==="https:"&&(u.hostname==="instagram.com"||u.hostname.endsWith(".instagram.com"))){const link=document.createElement("a");link.className="team-contact";link.href=u.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Instagram ↗";link.setAttribute("aria-label","Instagram — "+member.username);card.append(link)}}catch(_){}
       }
+      const discord=typeof member.contactDiscord==="string"?member.contactDiscord:"";
+      if(discord){
+        try{
+          const u=new URL(discord);const host=u.hostname.toLowerCase();
+          if(u.protocol==="https:"&&(host==="discord.com"||host==="www.discord.com"||host==="discord.gg")&&!u.username&&!u.password){
+            const link=document.createElement("a");link.className="team-contact";link.href=u.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Discord ↗";link.setAttribute("aria-label","Discord — "+member.username);card.append(link);
+          }
+        }catch(_){}
+      }
       if(email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
         const link=document.createElement("a");link.className="team-contact";link.href="mailto:"+email;link.textContent="E-mail ↗";link.setAttribute("aria-label","E-mail — "+member.username);card.append(link);
       }
