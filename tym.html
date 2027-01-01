@@ -47,155 +47,67 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    /*
-      ============================================
-      SPRÁVA AT TÝMU — UPRAVUJ JEN TUTO ČÁST
-      ============================================
-
-      1. Novou kategorii vytvoříš zkopírováním celého bloku { ... }.
-      2. Změň category na název kategorie.
-      3. Členy přidávej do members.
-
-      U člena vyplň:
-      username = Minecraft nick
-      role = funkce
-      since = datum připojení do AT
-      contactType = "instagram", "email" nebo "none"
-      contactUrl = odkaz na Instagram / e-mail / prázdný text
-
-      Když kategorii zatím nikdo nepatří, nech members: [].
-    */
-    const teamCategories = [
-      {
-        category: "TECHNIK",
-        members: [
-          // Příklad člena — odstraň // a uprav údaje:
-          // {
-          //   username: "MinecraftNick",
-          //   role: "Developer",
-          //   since: "1. 1. 2027",
-          //   contactType: "instagram",
-          //   contactUrl: "https://www.instagram.com/uzivatel/"
-          // }
-        ]
-      }
-
-      // NOVOU KATEGORII VLOŽ SEM (předchozí blok musí končit čárkou):
-      // ,
-      // {
-      //   category: "ADMIN",
-      //   members: []
-      // }
-    ];
-
+    "use strict";
+    const API = "https://roxysmp-backend.roxysmp.workers.dev";
     const categoriesRoot = document.getElementById("teamCategories");
 
+    async function getSection(section) {
+      const response = await fetch(API + "/api/content?section=" + encodeURIComponent(section), {
+        method:"GET", cache:"no-store"
+      });
+      const data = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(data.error || "Obsah se nepodařilo načíst.");
+      return data.items || [];
+    }
+
     function createTeamCard(member) {
-      const card = document.createElement("article");
-      card.className = "team-card";
-
-      const avatarFrame = document.createElement("div");
-      avatarFrame.className = "team-avatar-frame";
-
-      const avatar = document.createElement("img");
-      avatar.className = "team-avatar";
-      avatar.alt = "Minecraft hlava hráče " + member.username;
-      avatar.loading = "lazy";
-      avatar.src = "https://mc-heads.net/avatar/" + encodeURIComponent(member.username) + "/128";
-      avatar.onerror = () => {
-        avatar.remove();
-        const fallback = document.createElement("span");
-        fallback.className = "team-avatar-fallback";
-        fallback.textContent = "?";
-        fallback.setAttribute("aria-label", "Avatar se nepodařilo načíst");
-        avatarFrame.append(fallback);
-      };
+      const card=document.createElement("article"); card.className="team-card";
+      const avatarFrame=document.createElement("div"); avatarFrame.className="team-avatar-frame";
+      const avatar=document.createElement("img"); avatar.className="team-avatar";
+      avatar.alt="Minecraft hlava hráče "+member.username; avatar.loading="lazy";
+      avatar.src="https://mc-heads.net/avatar/"+encodeURIComponent(member.username)+"/128";
+      avatar.onerror=()=>{avatar.remove();const fallback=document.createElement("span");fallback.className="team-avatar-fallback";fallback.textContent="?";fallback.setAttribute("aria-label","Avatar se nepodařilo načíst");avatarFrame.append(fallback)};
       avatarFrame.append(avatar);
-
-      const name = document.createElement("h3");
-      name.className = "team-member-name";
-      name.textContent = member.username;
-
-      const role = document.createElement("p");
-      role.className = "team-member-role";
-      role.textContent = member.role;
-
-      const since = document.createElement("p");
-      since.className = "team-member-since";
-      since.textContent = "V AT od " + member.since;
-
-      card.append(avatarFrame, name, role, since);
-
-      if (member.contactType === "instagram" && typeof member.contactUrl === "string") {
-        try {
-          const url = new URL(member.contactUrl);
-          if (url.protocol === "https:" && (url.hostname === "instagram.com" || url.hostname.endsWith(".instagram.com"))) {
-            const link = document.createElement("a");
-            link.className = "team-contact";
-            link.href = url.href;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.textContent = "Instagram ↗";
-            link.setAttribute("aria-label", "Instagram — " + member.username);
-            card.append(link);
-          }
-        } catch (_) {}
-      } else if (member.contactType === "email" && typeof member.contactUrl === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(member.contactUrl)) {
-        const link = document.createElement("a");
-        link.className = "team-contact";
-        link.href = "mailto:" + member.contactUrl;
-        link.textContent = "E-mail ↗";
-        link.setAttribute("aria-label", "E-mail — " + member.username);
-        card.append(link);
+      const name=document.createElement("h3");name.className="team-member-name";name.textContent=member.username;
+      const role=document.createElement("p");role.className="team-member-role";role.textContent=member.role;
+      const since=document.createElement("p");since.className="team-member-since";since.textContent="V AT od "+member.since;
+      card.append(avatarFrame,name,role,since);
+      if(member.contactType==="instagram"&&typeof member.contactUrl==="string"){
+        try{const u=new URL(member.contactUrl);if(u.protocol==="https:"&&(u.hostname==="instagram.com"||u.hostname.endsWith(".instagram.com"))){const link=document.createElement("a");link.className="team-contact";link.href=u.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Instagram ↗";link.setAttribute("aria-label","Instagram — "+member.username);card.append(link)}}catch(_){}
+      }else if(member.contactType==="email"&&typeof member.contactUrl==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(member.contactUrl)){
+        const link=document.createElement("a");link.className="team-contact";link.href="mailto:"+member.contactUrl;link.textContent="E-mail ↗";link.setAttribute("aria-label","E-mail — "+member.username);card.append(link);
       }
-
       return card;
     }
 
-    teamCategories.forEach((category, index) => {
-      if (!category || typeof category.category !== "string" || !Array.isArray(category.members)) return;
-
-      const section = document.createElement("section");
-      section.className = "team-section";
-      section.setAttribute("aria-labelledby", "team-category-" + index);
-
-      const heading = document.createElement("div");
-      heading.className = "team-section-heading";
-
-      const leftLine = document.createElement("span");
-      leftLine.className = "team-heading-line";
-
-      const title = document.createElement("h2");
-      title.id = "team-category-" + index;
-      title.textContent = category.category;
-
-      const rightLine = document.createElement("span");
-      rightLine.className = "team-heading-line";
-      heading.append(leftLine, title, rightLine);
-
-      const grid = document.createElement("div");
-      grid.className = "team-grid";
-
-      const validMembers = category.members.filter((member) =>
-        member &&
-        typeof member.username === "string" &&
-        /^[A-Za-z0-9_]{3,16}$/.test(member.username) &&
-        typeof member.role === "string" &&
-        typeof member.since === "string"
-      );
-
-      if (validMembers.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "team-empty";
-        empty.textContent = "Tato kategorie zatím nemá žádné členy.";
-        grid.append(empty);
-      } else {
-        validMembers.forEach((member) => grid.append(createTeamCard(member)));
+    async function renderTeam(){
+      categoriesRoot.textContent="Načítám členy týmu…";
+      try{
+        const [categoryItems,memberItems]=await Promise.all([getSection("team_categories"),getSection("team_members")]);
+        const categories=categoryItems.filter(x=>x.payload&&typeof x.payload.category==="string");
+        const members=memberItems.filter(x=>x.payload&&typeof x.payload.username==="string");
+        categoriesRoot.replaceChildren();
+        categories.forEach((entry,index)=>{
+          const category=entry.payload;
+          const section=document.createElement("section");section.className="team-section";
+          section.setAttribute("aria-labelledby","team-category-"+index);
+          const heading=document.createElement("div");heading.className="team-section-heading";
+          const left=document.createElement("span");left.className="team-heading-line";
+          const title=document.createElement("h2");title.id="team-category-"+index;title.textContent=category.category;
+          const right=document.createElement("span");right.className="team-heading-line";
+          heading.append(left,title,right);
+          const grid=document.createElement("div");grid.className="team-grid";
+          const own=members.filter(m=>m.payload.categoryId===entry.itemId).map(m=>m.payload).filter(m=>/^[A-Za-z0-9_]{3,16}$/.test(m.username)&&typeof m.role==="string"&&typeof m.since==="string");
+          if(!own.length){const empty=document.createElement("div");empty.className="team-empty";empty.textContent="Tato kategorie zatím nemá žádné členy.";grid.append(empty)}
+          else own.forEach(member=>grid.append(createTeamCard(member)));
+          section.append(heading,grid);categoriesRoot.append(section);
+        });
+        if(!categories.length){const empty=document.createElement("p");empty.className="team-empty";empty.textContent="Tým zatím nebyl zveřejněn.";categoriesRoot.append(empty)}
+      }catch(error){
+        categoriesRoot.replaceChildren();const notice=document.createElement("p");notice.className="team-empty";notice.textContent="Seznam týmu se nepodařilo načíst. Zkus stránku obnovit.";categoriesRoot.append(notice);
       }
-
-      section.append(heading, grid);
-      categoriesRoot.append(section);
-    });
+    }
+    renderTeam();
   </script>
 </body>
 </html>
