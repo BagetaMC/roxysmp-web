@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11131C">
+<meta name="robots" content="noindex,nofollow"><title>Můj profil | RoxySMP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#11131c;--panel:#191c29;--purple:#9664f5;--turq:#20d6c5;--text:#f5f6fa;--muted:#a6a9b7;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 15%,#9664f51c,transparent 36%),radial-gradient(ellipse at 90% 80%,#20d6c512,transparent 35%),var(--bg);color:var(--text);font-family:"Exo 2",sans-serif}
+header{height:72px;padding:0 22px;display:flex;align-items:center;border-bottom:1px solid var(--line)}header a{color:var(--turq);font-weight:900;letter-spacing:2px;text-decoration:none}
+main{width:min(900px,calc(100% - 32px));margin:42px auto 70px}.heading{text-align:center;margin-bottom:26px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--turq);font-weight:800}.heading h1{font-size:clamp(34px,7vw,50px);margin:10px 0;background:linear-gradient(90deg,var(--turq),#b58aff);background-clip:text;-webkit-background-clip:text;color:transparent}.heading p{color:var(--muted);margin:0}
+.status{display:none;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#11131c;color:#ddd;font-size:14px;line-height:1.5}.status.show{display:block}.status.error{border-color:#e87979;color:#ffcaca}.status.success{border-color:#20d6c566;color:#b9fff4}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:linear-gradient(145deg,#1d2030,#151824);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,28px)}.card h2{margin:0 0 14px;font-size:21px}.card p{color:var(--muted);font-size:13px;line-height:1.6}.nick{font-size:26px;font-weight:800;color:#c39bff;overflow-wrap:anywhere}.email{overflow-wrap:anywhere}
+label{display:block;font-size:13px;font-weight:700;margin:15px 0 7px}input{width:100%;padding:13px 14px;border:1px solid #ffffff20;border-radius:10px;background:#10131e;color:var(--text);font:500 15px "Exo 2",sans-serif;outline:none}input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9664f526}
+button{border:0;border-radius:10px;padding:13px 18px;font:800 12px "Exo 2",sans-serif;letter-spacing:.6px;cursor:pointer}.primary{width:100%;margin-top:18px;background:linear-gradient(100deg,#8755e7,#b06cf4);color:white}.primary:disabled{opacity:.55;cursor:wait}.logout{display:block;margin:20px auto 0;background:#30364c;color:white}.note{font-size:12px!important;color:#858a9b!important}
+@media(max-width:650px){main{margin:32px auto 55px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a href="index.html">ROXYSMP</a></header>
+<main>
+<div class="heading"><div class="eyebrow">ROXYSMP COMMUNITY</div><h1>MŮJ PROFIL</h1><p>Správa nového účtu.</p></div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<section id="profileGrid" class="grid" hidden>
+<article class="card"><h2>Údaje účtu</h2><div id="nickDisplay" class="nick"></div><p id="emailDisplay" class="email"></p><p class="note">E-mail je uložený v Supabase Auth. Minecraft nick je veřejné profilové jméno.</p>
+<form id="nickForm"><label for="newNick">Změnit Minecraft nick</label><input id="newNick" name="nick" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" required><button class="primary" type="submit">ULOŽIT NICK</button></form></article>
+<article class="card"><h2>Změnit heslo</h2><form id="passwordForm"><label for="currentPassword">Současné heslo</label><input id="currentPassword" name="current" type="password" autocomplete="current-password" maxlength="128" required><label for="newPassword">Nové heslo</label><input id="newPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><label for="confirmPassword">Potvrdit nové heslo</label><input id="confirmPassword" name="confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><button class="primary" type="submit">ZMĚNIT HESLO</button></form><p class="note">Požadavek nejprve ověří současné heslo.</p></article>
+<article class="card"><h2>Změnit e-mail</h2><form id="emailForm"><label for="newEmail">Nová e-mailová adresa</label><input id="newEmail" name="email" type="email" autocomplete="email" maxlength="254" required><button class="primary" type="submit">POSLAT OVĚŘOVACÍ ODKAZ</button></form><p class="note">Nová adresa se aktivuje až po ověření e-mailu.</p></article>
+</section>
+<button id="logout" class="logout" type="button">ODHLÁSIT SE</button>
+</main>
+<script type="module">
+import { supabase } from "./supabase-client.js";
+const statusBox=document.getElementById("status");
+let currentUser=null;
+function status(message,type="success"){statusBox.textContent=message;statusBox.className="status show "+type;}
+function busy(form,on){const button=form.querySelector("button[type=submit]");button.disabled=on;if(on){button.dataset.label=button.textContent;button.textContent="PRACUJI…";}else{button.textContent=button.dataset.label||button.textContent;}}
+function validNick(nick){return /^[A-Za-z0-9_]{3,16}$/.test(nick);}
+function redirectUrl(){return new URL("profil-supabase.html",location.href).toString();}
+async function load(){
+ const {data:{user},error}=await supabase.auth.getUser();
+ if(error||!user){location.replace("ucet-supabase.html");return;}
+ currentUser=user;
+ const {data:profile,error:profileError}=await supabase.from("profiles").select("minecraft_nick,status").eq("id",user.id).maybeSingle();
+ if(profileError||!profile){status("Nepodařilo se načíst profil. Obnov stránku.","error");return;}
+ if(profile.status!=="active"){await supabase.auth.signOut({scope:"local"});location.replace("ucet-supabase.html?account=suspended");return;}
+ document.getElementById("nickDisplay").textContent=profile.minecraft_nick;
+ document.getElementById("newNick").value=profile.minecraft_nick;
+ document.getElementById("emailDisplay").textContent=user.email||"";
+ document.getElementById("profileGrid").hidden=false;
+}
+document.getElementById("nickForm").addEventListener("submit",async event=>{
+ event.preventDefault();const form=event.currentTarget;const nick=new FormData(form).get("nick").trim();if(!validNick(nick)){status("Nick musí mít 3–16 znaků: písmena, číslice nebo podtržítko.","error");return;}busy(form,true);
+ try{const {data,error}=await supabase.from("profiles").update({minecraft_nick:nick}).eq("id",currentUser.id).select("minecraft_nick").single();if(error)throw error;document.getElementById("nickDisplay").textContent=data.minecraft_nick;status("Minecraft nick byl změněn.");}
+ catch(error){status(error.code==="23505"?"Tento Minecraft nick už používá jiný účet.":error.message||"Nick se nepodařilo změnit.","error");}
+ finally{busy(form,false);}
+});
+document.getElementById("passwordForm").addEventListener("submit",async event=>{
+ event.preventDefault();const form=event.currentTarget;const f=new FormData(form);const current=String(f.get("current")),password=String(f.get("password"));if(password!==String(f.get("confirm"))){status("Nová hesla se neshodují.","error");return;}if(password.length<12){status("Nové heslo musí mít alespoň 12 znaků.","error");return;}busy(form,true);
+ try{const {error:reauthError}=await supabase.auth.signInWithPassword({email:currentUser.email,password:current});if(reauthError)throw new Error("Současné heslo není správné.");const {error}=await supabase.auth.updateUser({password});if(error)throw error;form.reset();status("Heslo bylo změněno.");}
+ catch(error){status(error.message||"Heslo se nepodařilo změnit.","error");}
+ finally{busy(form,false);}
+});
+document.getElementById("emailForm").addEventListener("submit",async event=>{
+ event.preventDefault();const form=event.currentTarget;const email=String(new FormData(form).get("email")).trim().toLowerCase();busy(form,true);
+ try{const {error}=await supabase.auth.updateUser({email},{emailRedirectTo:redirectUrl()});if(error)throw error;form.reset();status("Pokud je změna povolená, pošleme ověřovací e-mail na novou adresu.");}
+ catch(error){status(error.message||"E-mail se nepodařilo změnit.","error");}
+ finally{busy(form,false);}
+});
+document.getElementById("logout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut({scope:"local"});if(error){status(error.message,"error");return;}location.replace("ucet-supabase.html");});
+load().catch(()=>status("Profil se nepodařilo načíst.","error"));
+</script>
+</body></html>
