@@ -67,3 +67,20 @@ discordTargets.forEach(link => {
 });
 const year = document.querySelector("#year");
 if (year) year.textContent = String(new Date().getFullYear());
+\n// Public homepage content is read-only. All writes are handled by the authenticated Worker API.
+(async function loadRoxyHomepageContent(){
+  const API_URL="https://roxysmp-backend.roxysmp.workers.dev";
+  try{
+    const response=await fetch(API_URL+"/api/content?section=home",{credentials:"omit",cache:"no-store"});
+    if(!response.ok)return;
+    const data=await response.json();
+    const item=(data.items||[]).find(x=>x.itemId==="homepage");
+    const p=item&&item.payload;
+    if(!p||typeof p!=="object")return;
+    const mapping={homeHeroCopy:"heroCopy",homeWhyIntro:"whyIntro",homeFeature1Title:"feature1Title",homeFeature1Text:"feature1Text",homeFeature2Title:"feature2Title",homeFeature2Text:"feature2Text",homeFeature3Title:"feature3Title",homeFeature3Text:"feature3Text",homeFeature4Title:"feature4Title",homeFeature4Text:"feature4Text",homeCtaTitle:"ctaTitle",homeCtaText:"ctaText"};
+    for(const [id,key] of Object.entries(mapping)){
+      const el=document.getElementById(id);
+      if(el&&typeof p[key]==="string")el.textContent=p[key];
+    }
+  }catch(error){console.warn("Homepage content unavailable; using built-in defaults.")}
+})();
