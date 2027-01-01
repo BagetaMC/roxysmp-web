@@ -105,7 +105,7 @@ document.getElementById("registerForm").addEventListener("submit",async event=>{
   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{minecraft_nick:nick},emailRedirectTo:redirectUrl("verified=1")}});
   if(error)throw error;
   form.reset();
-  if(data.session&&data.user){await loadAccount(data.user);showStatus("Účet byl vytvořen a přihlášení je aktivní.");}
+  if(data.session&&data.user){location.replace("index.html");return;}
   else showStatus("Účet byl založen. Zkontroluj e-mail a potvrď svou adresu. Pokud zpráva nedorazí, použij možnost přihlášení a opětovného zaslání ověření.");
  }catch(error){showStatus(friendlyError(error),"error");}
  finally{setBusy(form,false);}
@@ -113,7 +113,7 @@ document.getElementById("registerForm").addEventListener("submit",async event=>{
 
 document.getElementById("loginForm").addEventListener("submit",async event=>{
  event.preventDefault();clearStatus();const form=event.currentTarget;const f=new FormData(form);setBusy(form,true);
- try{const {data,error}=await supabase.auth.signInWithPassword({email:String(f.get("email")).trim().toLowerCase(),password:String(f.get("password"))});if(error)throw error;await loadAccount(data.user);showStatus("Přihlášení proběhlo úspěšně.");}
+ try{const {data,error}=await supabase.auth.signInWithPassword({email:String(f.get("email")).trim().toLowerCase(),password:String(f.get("password"))});if(error)throw error;location.replace("index.html");return;}
  catch(error){showStatus(friendlyError(error),"error");}
  finally{setBusy(form,false);}
 });
@@ -144,7 +144,7 @@ document.getElementById("migrationForm").addEventListener("submit",async event=>
   if(error)throw error;
   if(data.user?.identities?.length===0)throw new Error("Tento e-mail už v novém systému existuje. Zkus se přihlásit nebo obnovit heslo.");
   form.reset();
-  if(data.session&&data.user){await loadAccount(data.user);showStatus("Účet byl převeden a nové přihlášení je aktivní.");}
+  if(data.session&&data.user){location.replace("index.html");return;}
   else showStatus("Starý účet byl ověřen a nový účet založen. Zkontroluj e-mail a potvrď převod.");
  }catch(error){showStatus(friendlyError(error),"error");}
  finally{
@@ -183,7 +183,7 @@ supabase.auth.onAuthStateChange((event,session)=>{
  const params=new URLSearchParams(location.search);
  const {data:{session}}=await supabase.auth.getSession();
  if(params.has("reset")){if(session)showPanel("reset");else{showPanel("login");showStatus("Odkaz pro obnovu není platný nebo vypršel. Požádej o nový.","error");}}
- else if(session?.user){try{await loadAccount(session.user);}catch(error){showStatus(friendlyError(error),"error");}}
+ else if(session?.user){location.replace("index.html");return;}
  else showPanel("login");
  if(params.has("verified")){history.replaceState(null,"",location.pathname);showStatus("E-mail byl potvrzen. Nyní se můžeš přihlásit.");}
 })();
