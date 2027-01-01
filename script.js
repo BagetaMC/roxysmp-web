@@ -52,7 +52,7 @@ document.querySelector("#copyIp")?.addEventListener("click", async () => {
   }
 });
 
-const discordTargets = [document.querySelector("#discordLink"), document.querySelector("#communityDiscord")].filter(Boolean);
+const discordTargets = [document.querySelector("#discordLink"), document.querySelector("#communityDiscord"), document.querySelector("#footerDiscordLink")].filter(Boolean);
 discordTargets.forEach(link => {
   if (DISCORD_URL !== "DOPLŇ_DISCORD_ODKAZ") {
     link.href = DISCORD_URL;
