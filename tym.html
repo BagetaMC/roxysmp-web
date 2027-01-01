@@ -35,14 +35,7 @@
       <p>Poznej členy našeho administračního týmu.</p>
     </div>
 
-    <section class="team-section" aria-labelledby="technici-heading">
-      <div class="team-section-heading">
-        <span class="team-heading-line"></span>
-        <h2 id="technici-heading">TECHNIK</h2>
-        <span class="team-heading-line"></span>
-      </div>
-      <div class="team-grid" id="teamGrid" aria-live="polite"></div>
-    </section>
+    <div id="teamCategories" aria-live="polite"></div>
   </main>
 
   <footer class="site-footer">
@@ -55,36 +48,46 @@
   <script>
     /*
       ============================================
-      SPRÁVA ČLENŮ AT TÝMU — UPRAVUJ JEN TUTO ČÁST
+      SPRÁVA AT TÝMU — UPRAVUJ JEN TUTO ČÁST
       ============================================
 
-      Přidej další objekt oddělený čárkou.
-      Minecraft hlava se načte automaticky podle nicku.
+      1. Novou kategorii vytvoříš zkopírováním celého bloku { ... }.
+      2. Změň category na název kategorie.
+      3. Členy přidávej do members.
 
-      contactType: "instagram", "email" nebo "none"
-      contactUrl: Instagram URL, nebo e-mailová adresa.
-      U e-mailu piš například "technik@example.com".
+      U člena vyplň:
+      username = Minecraft nick
+      role = funkce
+      since = datum připojení do AT
+      contactType = "instagram", "email" nebo "none"
+      contactUrl = odkaz na Instagram / e-mail / prázdný text
+
+      Když kategorii zatím nikdo nepatří, nech members: [].
     */
-    const teamMembers = [
-      /*
+    const teamCategories = [
       {
-        username: "MinecraftNick",
-        role: "Technik",
-        since: "1. 1. 2027",
-        contactType: "instagram",
-        contactUrl: "https://www.instagram.com/uzivatel/"
-      },
-      {
-        username: "DalsiNick",
-        role: "Technik",
-        since: "15. 1. 2027",
-        contactType: "email",
-        contactUrl: "technik@example.com"
+        category: "TECHNIK",
+        members: [
+          // Příklad člena — odstraň // a uprav údaje:
+          // {
+          //   username: "MinecraftNick",
+          //   role: "Developer",
+          //   since: "1. 1. 2027",
+          //   contactType: "instagram",
+          //   contactUrl: "https://www.instagram.com/uzivatel/"
+          // }
+        ]
       }
-      */
+
+      // NOVOU KATEGORII VLOŽ SEM (předchozí blok musí končit čárkou):
+      // ,
+      // {
+      //   category: "ADMIN",
+      //   members: []
+      // }
     ];
 
-    const teamGrid = document.getElementById("teamGrid");
+    const categoriesRoot = document.getElementById("teamCategories");
 
     function createTeamCard(member) {
       const card = document.createElement("article");
@@ -122,16 +125,21 @@
 
       card.append(avatarFrame, name, role, since);
 
-      if (member.contactType === "instagram" && member.contactUrl) {
-        const link = document.createElement("a");
-        link.className = "team-contact";
-        link.href = member.contactUrl;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Instagram ↗";
-        link.setAttribute("aria-label", "Instagram — " + member.username);
-        card.append(link);
-      } else if (member.contactType === "email" && member.contactUrl) {
+      if (member.contactType === "instagram" && typeof member.contactUrl === "string") {
+        try {
+          const url = new URL(member.contactUrl);
+          if (url.protocol === "https:" && (url.hostname === "instagram.com" || url.hostname.endsWith(".instagram.com"))) {
+            const link = document.createElement("a");
+            link.className = "team-contact";
+            link.href = url.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Instagram ↗";
+            link.setAttribute("aria-label", "Instagram — " + member.username);
+            card.append(link);
+          }
+        } catch (_) {}
+      } else if (member.contactType === "email" && typeof member.contactUrl === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(member.contactUrl)) {
         const link = document.createElement("a");
         link.className = "team-contact";
         link.href = "mailto:" + member.contactUrl;
@@ -143,14 +151,50 @@
       return card;
     }
 
-    if (teamMembers.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "team-empty";
-      empty.textContent = "Členy technického týmu doplníš v poli teamMembers v kódu této stránky.";
-      teamGrid.append(empty);
-    } else {
-      teamMembers.forEach((member) => teamGrid.append(createTeamCard(member)));
-    }
+    teamCategories.forEach((category, index) => {
+      if (!category || typeof category.category !== "string" || !Array.isArray(category.members)) return;
+
+      const section = document.createElement("section");
+      section.className = "team-section";
+      section.setAttribute("aria-labelledby", "team-category-" + index);
+
+      const heading = document.createElement("div");
+      heading.className = "team-section-heading";
+
+      const leftLine = document.createElement("span");
+      leftLine.className = "team-heading-line";
+
+      const title = document.createElement("h2");
+      title.id = "team-category-" + index;
+      title.textContent = category.category;
+
+      const rightLine = document.createElement("span");
+      rightLine.className = "team-heading-line";
+      heading.append(leftLine, title, rightLine);
+
+      const grid = document.createElement("div");
+      grid.className = "team-grid";
+
+      const validMembers = category.members.filter((member) =>
+        member &&
+        typeof member.username === "string" &&
+        /^[A-Za-z0-9_]{3,16}$/.test(member.username) &&
+        typeof member.role === "string" &&
+        typeof member.since === "string"
+      );
+
+      if (validMembers.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "team-empty";
+        empty.textContent = "Tato kategorie zatím nemá žádné členy.";
+        grid.append(empty);
+      } else {
+        validMembers.forEach((member) => grid.append(createTeamCard(member)));
+      }
+
+      section.append(heading, grid);
+      categoriesRoot.append(section);
+    });
   </script>
 </body>
 </html>
