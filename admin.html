@@ -63,6 +63,10 @@
             <label for="memberUsername">Minecraft nick</label><input id="memberUsername" maxlength="16" placeholder="MinecraftNick">
             <label for="memberRole">Role / funkce</label><input id="memberRole" maxlength="60" placeholder="Developer">
             <label for="memberSince">V AT od</label><input id="memberSince" maxlength="40" placeholder="1. 1. 2027">
+            <label for="memberSkin">Minecraft skin (PNG 64×64, volitelné)</label>
+            <input id="memberSkin" type="file" accept="image/png,.png" style="padding:10px;height:auto">
+            <p style="margin:7px 0 0;color:var(--muted);font-size:11px">Nahraj celý skin. Hlava se automaticky vyřízne a zobrazí jako avatar.</p>
+            <img id="skinPreview" alt="Náhled vyříznuté hlavy" hidden style="width:72px;height:72px;image-rendering:pixelated;border-radius:12px;margin-top:10px;border:1px solid var(--line)">
             <label for="contactInstagram">Instagram (volitelné)</label>
             <input id="contactInstagram" maxlength="200" placeholder="https://instagram.com/uzivatel">
             <label for="contactEmail">E-mail (volitelné)</label>
@@ -133,6 +137,31 @@
         body:JSON.stringify({section,itemId})
       }));
     }
+    let pendingSkinAvatar = "";
+    document.getElementById("memberSkin").addEventListener("change", async event => {
+      const file = event.target.files && event.target.files[0];
+      const preview = document.getElementById("skinPreview");
+      pendingSkinAvatar = ""; preview.hidden = true;
+      if (!file) return;
+      if (file.type !== "image/png" || file.size > 1024 * 1024) {
+        setTeamMessage("Vyber PNG soubor o velikosti nejvýše 1 MB."); event.target.value = ""; return;
+      }
+      let bitmap;
+      try {
+        bitmap = await createImageBitmap(file);
+        if (bitmap.width !== 64 || bitmap.height !== 64) throw new Error("Skin musí mít přesně 64 × 64 px.");
+        const canvas = document.createElement("canvas"); canvas.width = 128; canvas.height = 128;
+        const ctx = canvas.getContext("2d"); ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(bitmap, 8, 8, 8, 8, 0, 0, 128, 128);
+        ctx.drawImage(bitmap, 40, 8, 8, 8, 0, 0, 128, 128);
+        const dataUrl = canvas.toDataURL("image/png");
+        if (dataUrl.length > 15000) throw new Error("Avatar je příliš velký. Zkus jiný PNG skin.");
+        pendingSkinAvatar = dataUrl; preview.src = dataUrl; preview.hidden = false;
+        setTeamMessage("Skin připraven. Hlava se uloží k profilu.", true);
+      } catch (error) {
+        setTeamMessage(error.message || "Skin se nepodařilo zpracovat."); event.target.value = "";
+      } finally { if (bitmap) bitmap.close(); }
+    });
     function safeText(value) { return typeof value === "string" ? value : ""; }
     function renderTeam() {
       const select = document.getElementById("memberCategory");
@@ -203,7 +232,8 @@
       if(contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)){setTeamMessage("Zadej platný e-mail.");return}
       const id="mem_"+crypto.randomUUID();
       try{
-        await saveItem("team_members",id,{categoryId,username,role,since,contactInstagram,contactEmail},members.length);
+        await saveItem("team_members",id,{categoryId,username,role,since,contactInstagram,contactEmail,skinAvatar:pendingSkinAvatar},members.length);
+        pendingSkinAvatar="";document.getElementById("memberSkin").value="";document.getElementById("skinPreview").hidden=true;
         for(const el of ["memberUsername","memberRole","memberSince","contactInstagram","contactEmail"])document.getElementById(el).value="";
         await loadTeam();setTeamMessage("Člen uložen.",true);
       }catch(e){setTeamMessage(e.message)}
