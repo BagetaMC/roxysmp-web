@@ -38,7 +38,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=profile-header-2">
   <script src="script.js?v=entry-gate-1" defer></script>
-  <style>.footer-support{width:min(720px,calc(100% - 32px));margin:22px auto 8px;text-align:center;padding:18px 14px;border-top:1px solid rgba(255,255,255,.1);color:#a6a9b7;font-size:13px;line-height:1.7}.footer-support h2{margin:0 0 8px;color:#f5f6fa;font-size:16px}.footer-support p{margin:5px 0}.footer-support a{color:#20d6c5;font-weight:800;text-decoration:underline;text-underline-offset:3px}.footer-support span{color:#858a9b}@media(max-width:600px){.footer-support p:last-child{display:flex;flex-direction:column;gap:8px}.footer-support p:last-child span{display:none}}</style>\n</head>
+  <style>
+    .footer-support{width:min(760px,calc(100% - 32px));margin:18px auto 0;padding:14px 18px 4px;border-top:1px solid rgba(255,255,255,.1);text-align:center;color:#a6a9b7;font-size:12px;line-height:1.55}
+    .footer-support h2{margin:0 0 7px;color:#f5f6fa;font-size:15px}
+    .footer-support p{margin:4px 0}
+    .footer-support a{color:#20d6c5;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+    .footer-support .support-people{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 22px;margin-top:8px}
+    .privacy-footer-link{margin-top:0}
+    .footer-credit{margin-top:0}
+    @media(max-width:600px){
+      .footer-support{width:100%;margin-top:15px;padding:12px 8px 0;font-size:11px;line-height:1.5}
+      .footer-support h2{font-size:14px;margin-bottom:5px}
+      .footer-support .support-people{gap:7px 14px}
+      .footer-support .support-people a{font-size:10px}
+    }
+  </style>
+</head>
 <body>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="RoxySMP — domů"><img src="roxy-logo.png" alt="RoxySMP"></a>
@@ -108,14 +123,17 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8Z"/><path class="footer-youtube-play" d="m9.7 15.5 5.8-3.5-5.8-3.5z"/></svg>
       </a>
     </div>
+    <a class="privacy-footer-link" href="ochrana-osobnich-udaju.html">Privacy policy</a>
+    <p class="footer-credit">Made with <span aria-label="láskou">💜</span> by <strong>BagetaMC</strong></p>
     <section class="footer-support" aria-label="Kontakt při problémech">
       <h2>Potřebuješ pomoc?</h2>
       <p>V případě problémů napiš na <a href="mailto:info.roxysmp@gmail.com">info.roxysmp@gmail.com</a>.</p>
       <p>Nebo kontaktuj majitelku či zpracovatele webu:</p>
-      <p><a href="https://discord.com/users/1504396120435200060" target="_blank" rel="noopener noreferrer">Discord majitelky · @lilly_.ryu</a><span> &nbsp;|&nbsp; </span><a href="https://discord.com/users/1183374531847528453" target="_blank" rel="noopener noreferrer">Zpracovatel webu · @bagetamc_</a></p>
+      <div class="support-people">
+        <a href="https://discord.com/users/1504396120435200060" target="_blank" rel="noopener noreferrer">Discord majitelky · @lilly_.ryu</a>
+        <a href="https://discord.com/users/1183374531847528453" target="_blank" rel="noopener noreferrer">Zpracovatel webu · @bagetamc_</a>
+      </div>
     </section>
-    <a class="privacy-footer-link" href="ochrana-osobnich-udaju.html">Privacy policy</a>
-    <p class="footer-credit">Made with <span aria-label="láskou">💜</span> by <strong>BagetaMC</strong></p>
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <section class="ip-confirmation" id="ipConfirmation" role="status" aria-live="polite" aria-hidden="true"><div class="ip-confirmation-inner"><div class="ip-confirmation-title"><span class="check-square" aria-hidden="true">✓</span><strong>IP ADRESA BYLA ZKOPÍROVÁNA!</strong></div><div class="ip-confirmation-address"><span id="copiedIp">idk.cz</span><span class="check-square address-check" aria-hidden="true">✓</span></div></div></section>
