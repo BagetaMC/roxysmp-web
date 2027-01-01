@@ -96,7 +96,7 @@ if (year) year.textContent = String(new Date().getFullYear());
 (async function loadUserNavigation(){
  const API_URL="https://roxysmp-backend.roxysmp.workers.dev";
  const profileLink=document.getElementById("profileNavLink");
- if(!profileLink)return;
+ if(!profileLink || /(^|\/)profil\.html$/i.test(location.pathname))return;
  try{
   let data;
   if(window.roxySessionCheck){
