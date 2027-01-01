@@ -72,10 +72,13 @@
       const role=document.createElement("p");role.className="team-member-role";role.textContent=member.role;
       const since=document.createElement("p");since.className="team-member-since";since.textContent="V AT od "+member.since;
       card.append(avatarFrame,name,role,since);
-      if(member.contactType==="instagram"&&typeof member.contactUrl==="string"){
-        try{const u=new URL(member.contactUrl);if(u.protocol==="https:"&&(u.hostname==="instagram.com"||u.hostname.endsWith(".instagram.com"))){const link=document.createElement("a");link.className="team-contact";link.href=u.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Instagram ↗";link.setAttribute("aria-label","Instagram — "+member.username);card.append(link)}}catch(_){}
-      }else if(member.contactType==="email"&&typeof member.contactUrl==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(member.contactUrl)){
-        const link=document.createElement("a");link.className="team-contact";link.href="mailto:"+member.contactUrl;link.textContent="E-mail ↗";link.setAttribute("aria-label","E-mail — "+member.username);card.append(link);
+      const instagram=typeof member.contactInstagram==="string"&&member.contactInstagram?member.contactInstagram:(member.contactType==="instagram"?member.contactUrl:"");
+      const email=typeof member.contactEmail==="string"&&member.contactEmail?member.contactEmail:(member.contactType==="email"?member.contactUrl:"");
+      if(instagram){
+        try{const u=new URL(instagram);if(u.protocol==="https:"&&(u.hostname==="instagram.com"||u.hostname.endsWith(".instagram.com"))){const link=document.createElement("a");link.className="team-contact";link.href=u.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Instagram ↗";link.setAttribute("aria-label","Instagram — "+member.username);card.append(link)}}catch(_){}
+      }
+      if(email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        const link=document.createElement("a");link.className="team-contact";link.href="mailto:"+email;link.textContent="E-mail ↗";link.setAttribute("aria-label","E-mail — "+member.username);card.append(link);
       }
       return card;
     }
