@@ -14,10 +14,10 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 15%,#9664f51c,transparent 36%),radial-gradient(ellipse at 90% 80%,#20d6c512,transparent 35%),var(--bg);color:var(--text);font-family:"Exo 2",sans-serif}
 a{color:inherit;text-decoration:none}.top{height:82px;padding:0 clamp(20px,6vw,80px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#11131ce8}.top img{width:105px;max-height:58px;object-fit:contain}.top a:last-child{color:var(--turq);font-weight:700;font-size:13px;letter-spacing:1px}
 main{width:min(980px,calc(100% - 32px));margin:54px auto 80px}.heading{text-align:center;margin-bottom:30px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--turq);font-weight:800}.heading h1{font-size:clamp(34px,7vw,54px);margin:10px 0;background:linear-gradient(90deg,var(--turq),#b58aff);background-clip:text;-webkit-background-clip:text;color:transparent}.heading p:last-child{color:var(--muted);margin:0}
-.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:linear-gradient(145deg,#1d2030,#151824);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,32px);box-shadow:0 20px 70px #0003}.panel h2{margin:0 0 8px;font-size:24px}.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 24px}
+.auth-wrap{width:min(520px,100%);margin:0 auto}.auth-panel[hidden]{display:none}.auth-links{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:22px;color:var(--muted);font-size:14px}.link-button{background:none;color:var(--turq);padding:0;font:700 14px "Exo 2",sans-serif;letter-spacing:0;text-decoration:underline;text-underline-offset:3px}.back-link{margin:0 0 14px}.auth-panel h2{margin-top:0}.panel{background:linear-gradient(145deg,#1d2030,#151824);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,32px);box-shadow:0 20px 70px #0003}.panel h2{margin:0 0 8px;font-size:24px}.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 24px}
 label{display:block;font-size:13px;font-weight:700;margin:16px 0 7px}input{width:100%;padding:14px 15px;border:1px solid #ffffff20;border-radius:10px;background:#10131e;color:var(--text);font:500 15px "Exo 2",sans-serif;outline:none}input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9664f526}
 button{border:0;border-radius:10px;padding:14px 18px;font:800 13px "Exo 2",sans-serif;letter-spacing:.7px;cursor:pointer}.primary{width:100%;margin-top:22px;background:linear-gradient(100deg,#8755e7,#b06cf4);color:white}.secondary{background:transparent;color:var(--turq);padding:10px 0;margin-top:8px}.status{display:none;margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#11131c;color:#ddd;font-size:14px;line-height:1.5}.status.show{display:block}.status.error{border-color:#e87979;color:#ffcaca}.status.success{border-color:#20d6c566;color:#b9fff4}.fine{color:#858a9b;font-size:12px;line-height:1.6;margin-top:18px}.account{display:none;text-align:center}.account.show{display:block}.account .nick{font-size:28px;font-weight:800;color:#c39bff;margin:18px 0}.account p{color:var(--muted)}.account button{margin-top:16px;background:#30364c;color:white}
-@media(max-width:720px){main{margin:34px auto 55px}.layout{grid-template-columns:1fr}.top{height:72px}}
+@media(max-width:720px){main{margin:34px auto 55px}.top{height:72px}}
 </style>
 </head>
 <body>
@@ -28,9 +28,22 @@ button{border:0;border-radius:10px;padding:14px 18px;font:800 13px "Exo 2",sans-
 <section id="accountView" class="panel account" aria-live="polite">
 <h2>Jsi přihlášený</h2><div id="accountNick" class="nick"></div><p id="accountEmail"></p><button id="logoutButton" type="button">ODHLÁSIT SE</button>
 </section>
-<div id="authLayout" class="layout">
-<section class="panel">
-<h2>Vytvořit účet</h2><p class="sub">Použij e-mail, heslo a svůj Minecraft nick. Účet se aktivuje po ověření e-mailu.</p>
+<div id="authLayout" class="auth-wrap">
+<section id="loginPanel" class="panel auth-panel">
+<h2>Přihlášení</h2><p class="sub">Přihlas se ke svému RoxySMP účtu.</p>
+<form id="loginForm">
+<label for="loginEmail">E-mail</label><input id="loginEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
+<label for="loginPassword">Heslo</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+<button class="primary" type="submit">PŘIHLÁSIT SE</button>
+</form>
+<div class="auth-links"><button class="link-button" id="showForgot" type="button">Zapomněl/a jsi heslo?</button><span>Ještě nemáš účet? <button class="link-button" id="showRegister" type="button">Vytvoř si účet</button></span></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:24px 0 14px">
+<h2 style="font-size:18px">Nedorazil ověřovací e-mail?</h2><p class="sub" style="margin-bottom:10px">Pošleme ti nový odkaz pro ověření adresy.</p>
+<form id="resendForm"><label for="resendEmail">E-mail účtu</label><input id="resendEmail" name="email" type="email" autocomplete="email" maxlength="254" required><button class="secondary" type="submit">ZASLAT OVĚŘOVACÍ E-MAIL ZNOVU</button></form>
+</section>
+<section id="registerPanel" class="panel auth-panel" hidden>
+<button class="secondary back-link" id="showLoginFromRegister" type="button">← Zpět na přihlášení</button>
+<h2>Vytvořit účet</h2><p class="sub">Zaregistruj se pomocí e-mailu, hesla a Minecraft nicku.</p>
 <form id="registerForm">
 <label for="registerNick">Minecraft nick</label><input id="registerNick" name="minecraftNick" autocomplete="nickname" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" required>
 <label for="registerEmail">E-mail</label><input id="registerEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
@@ -39,19 +52,14 @@ button{border:0;border-radius:10px;padding:14px 18px;font:800 13px "Exo 2",sans-
 <button class="primary" type="submit">VYTVOŘIT ÚČET</button>
 </form>
 </section>
-<section class="panel">
-<h2>Přihlášení</h2><p class="sub">Vrať se ke svému RoxySMP účtu.</p>
-<form id="loginForm">
-<label for="loginEmail">E-mail</label><input id="loginEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
-<label for="loginPassword">Heslo</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>
-<button class="primary" type="submit">PŘIHLÁSIT SE</button>
-</form>
-<hr style="border:0;border-top:1px solid var(--line);margin:24px 0 14px">
-<h2 style="font-size:18px">Nedorazil ověřovací e-mail?</h2><p class="sub" style="margin-bottom:10px">Pošleme ti nový odkaz pro ověření adresy.</p>
-<form id="resendForm">
-<label for="resendEmail">E-mail účtu</label><input id="resendEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
-<button class="secondary" type="submit">ZASLAT OVĚŘOVACÍ E-MAIL ZNOVU</button>
-</form>
+<section id="forgotPanel" class="panel auth-panel" hidden>
+<button class="secondary back-link" id="showLoginFromForgot" type="button">← Zpět na přihlášení</button>
+<h2>Obnova hesla</h2><p class="sub">Zadej e-mail svého účtu. Pošleme ti odkaz pro nastavení nového hesla.</p>
+<form id="forgotForm"><label for="forgotEmail">E-mail účtu</label><input id="forgotEmail" name="email" type="email" autocomplete="email" maxlength="254" required><button class="primary" type="submit">POSLAT ODKAZ PRO OBNOVU</button></form>
+</section>
+<section id="resetPanel" class="panel auth-panel" hidden>
+<h2>Nastavit nové heslo</h2><p class="sub">Zvol si nové bezpečné heslo.</p>
+<form id="resetForm"><label for="resetPassword">Nové heslo</label><input id="resetPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><label for="resetPasswordConfirm">Potvrdit nové heslo</label><input id="resetPasswordConfirm" name="passwordConfirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><button class="primary" type="submit">ULOŽIT NOVÉ HESLO</button></form>
 </section>
 </div>
 </main>
@@ -61,6 +69,12 @@ const API="https://roxysmp-backend.roxysmp.workers.dev";
 const statusBox=document.getElementById("globalStatus");
 const authLayout=document.getElementById("authLayout");
 const accountView=document.getElementById("accountView");
+const loginPanel=document.getElementById("loginPanel");
+const registerPanel=document.getElementById("registerPanel");
+const forgotPanel=document.getElementById("forgotPanel");
+const resetPanel=document.getElementById("resetPanel");
+let resetToken="";
+function showPanel(name){loginPanel.hidden=name!=="login";registerPanel.hidden=name!=="register";forgotPanel.hidden=name!=="forgot";resetPanel.hidden=name!=="reset";clearStatus();}
 function showStatus(message,type="success"){statusBox.textContent=message;statusBox.className="status show "+type;}
 function clearStatus(){statusBox.textContent="";statusBox.className="status";}
 async function api(path,body,csrf){
@@ -87,6 +101,10 @@ async function loadAccount(){
   }
  }catch{}
 }
+document.getElementById("showRegister").addEventListener("click",()=>showPanel("register"));
+document.getElementById("showForgot").addEventListener("click",()=>showPanel("forgot"));
+document.getElementById("showLoginFromRegister").addEventListener("click",()=>showPanel("login"));
+document.getElementById("showLoginFromForgot").addEventListener("click",()=>showPanel("login"));
 document.getElementById("registerForm").addEventListener("submit",async event=>{
  event.preventDefault();clearStatus();
  const form=new FormData(event.currentTarget);
@@ -107,6 +125,22 @@ document.getElementById("loginForm").addEventListener("submit",async event=>{
  }catch(error){showStatus(error.message,"error");}
  finally{button.disabled=false;}
 });
+document.getElementById("forgotForm").addEventListener("submit",async event=>{
+ event.preventDefault();clearStatus();const email=new FormData(event.currentTarget).get("email");
+ const button=event.currentTarget.querySelector("button");button.disabled=true;
+ try{const result=await api("/api/account/forgot-password",{email});showStatus(result.message||"Pokud účet existuje, pošleme odkaz pro obnovu hesla.");}
+ catch(error){showStatus(error.message,"error");}
+ finally{button.disabled=false;}
+});
+document.getElementById("resetForm").addEventListener("submit",async event=>{
+ event.preventDefault();clearStatus();const form=new FormData(event.currentTarget);
+ const password=form.get("password"),confirm=form.get("passwordConfirm");
+ if(password!==confirm){showStatus("Hesla se neshodují.","error");return;}
+ const button=event.currentTarget.querySelector("button");button.disabled=true;
+ try{const result=await api("/api/account/reset-password",{token:resetToken,password});event.currentTarget.reset();resetToken="";history.replaceState(null,"",location.pathname);showPanel("login");showStatus(result.message||"Heslo bylo změněno. Nyní se přihlas.");}
+ catch(error){showStatus(error.message,"error");}
+ finally{button.disabled=false;}
+});
 document.getElementById("resendForm").addEventListener("submit",async event=>{
  event.preventDefault();clearStatus();const email=new FormData(event.currentTarget).get("email");
  const button=event.currentTarget.querySelector("button");button.disabled=true;
@@ -122,7 +156,8 @@ document.getElementById("logoutButton").addEventListener("click",async()=>{
  }catch(error){showStatus(error.message,"error");}
 });
 (async()=>{
- const params=new URLSearchParams(location.search);const token=params.get("verify");
+ const params=new URLSearchParams(location.search);const token=params.get("verify");resetToken=params.get("reset")||"";
+ if(resetToken){showPanel("reset");}
  if(token){
   history.replaceState(null,"",location.pathname);
   try{const result=await api("/api/account/verify-email",{token});showStatus(result.message);}
