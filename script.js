@@ -67,7 +67,7 @@ discordTargets.forEach(link => {
 });
 const year = document.querySelector("#year");
 if (year) year.textContent = String(new Date().getFullYear());
-\n// Public homepage content is read-only. All writes are handled by the authenticated Worker API.
+// Public homepage content is read-only. All writes are handled by the authenticated Worker API.
 (async function loadRoxyHomepageContent(){
   const API_URL="https://roxysmp-backend.roxysmp.workers.dev";
   try{
