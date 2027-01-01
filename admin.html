@@ -150,12 +150,17 @@
       document.getElementById("adminName").textContent = username || "Administrátor";
     }
     async function verifySession() {
+      // Session cookie alone is not enough for admin writes: the CSRF token
+      // must also exist in this browser tab's sessionStorage.
+      if (!sessionStorage.getItem(CSRF_KEY)) {
+        throw new Error("Přihlašovací token v tomto panelu chybí. Přihlas se prosím znovu.");
+      }
       const data = await readResponse(await fetch(API + "/api/admin/me", {
         method: "GET", credentials: "include", cache: "no-store"
       }));
-      if (!data.authenticated) throw new Error("Session není aktivní.");
-      showDashboard(data.username);
+      if (!data.authenticated) throw new Error("Session není aktivní. Přihlas se znovu.");
       await Promise.all([loadTeam(), loadHome(), loadBanlist()]);
+      showDashboard(data.username);
     }
     async function getSection(section) {
       const data = await readResponse(await fetch(API + "/api/content?section=" + encodeURIComponent(section), {
@@ -345,7 +350,13 @@
       catch(error){document.getElementById("dashboardMessage").textContent=error.message}
       finally{button.disabled=false}
     });
-    verifySession().catch(()=>{sessionStorage.removeItem(CSRF_KEY)});
+    verifySession().catch(error=>{
+      sessionStorage.removeItem(CSRF_KEY);
+      dashboardView.classList.remove("show");
+      loginView.classList.remove("hidden");
+      message.classList.remove("ok");
+      message.textContent=error.message||"Session vypršela. Přihlas se prosím znovu.";
+    });
   </script>
 </body>
 </html>
