@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131C">
+  <meta name="robots" content="noindex,nofollow">
+  <title>RoxySMP — Administrace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#11131C;--surface:#191c29;--surface2:#25283A;--turq:#20D6C5;--purple:#9664F5;--text:#F5F6FA;--muted:#A6A9B7;--line:rgba(255,255,255,.09)}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 18%,#20d6c51a,transparent 34%),radial-gradient(ellipse at 88% 78%,#9664f51c,transparent 36%),var(--bg);color:var(--text);font-family:"Exo 2",sans-serif;display:grid;place-items:center;padding:24px}
+    .wrap{width:min(100%,480px)}.top{display:flex;align-items:center;justify-content:center;margin-bottom:26px}.logo{width:128px;height:76px;object-fit:contain;filter:drop-shadow(0 10px 24px #0007)}
+    .card{padding:clamp(24px,6vw,38px);border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#1b1e2b,#151824);box-shadow:0 24px 80px #0005}
+    .eyebrow{margin:0 0 10px;color:var(--turq);font-size:10px;font-weight:800;letter-spacing:2px}.title{margin:0;font-size:clamp(29px,7vw,38px);line-height:1.1;font-weight:800;letter-spacing:-1px}.desc{margin:13px 0 26px;color:var(--muted);font-size:14px;line-height:1.7}
+    label{display:block;margin:17px 0 8px;font-size:12px;font-weight:700;color:#dfe1ea}input{width:100%;min-height:52px;padding:13px 15px;border:1px solid #ffffff20;border-radius:10px;background:#11131c;color:white;font:500 16px "Exo 2",sans-serif;outline:none}input:focus{border-color:var(--turq);box-shadow:0 0 0 3px #20d6c51a}
+    button,.back{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:24px;padding:13px 18px;border:0;border-radius:10px;background:linear-gradient(105deg,var(--turq),#6e9de9 55%,var(--purple));color:#101321;font:800 12px "Exo 2",sans-serif;letter-spacing:.7px;text-decoration:none;cursor:pointer;transition:filter .2s,transform .2s}button:hover,.back:hover{filter:brightness(1.08);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:wait;transform:none}
+    .message{min-height:22px;margin:17px 0 0;color:#ff9eae;font-size:12px;line-height:1.6}.message.ok{color:var(--turq)}.small{margin:22px 0 0;text-align:center;color:#777e91;font-size:10px;letter-spacing:1px}.small a{color:var(--turq);text-decoration:none}
+    .dashboard{display:none}.dashboard.show{display:block}.login.hidden{display:none}.stat{margin:22px 0 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:#11131c80}.stat strong{display:block;font-size:14px}.stat span{display:block;margin-top:5px;color:var(--muted);font-size:12px}.sections{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.section{padding:14px;border:1px solid var(--line);border-radius:11px;background:#ffffff04}.section b{display:block;font-size:12px}.section span{display:block;margin-top:5px;color:var(--muted);font-size:10px}.logout{background:transparent;color:var(--muted);border:1px solid var(--line)}@media(max-width:420px){body{padding:15px}.sections{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top"><a href="index.html" aria-label="Zpět na RoxySMP"><img class="logo" src="roxy-logo.png" alt="RoxySMP"></a></div>
+    <section class="card">
+      <div class="login" id="loginView">
+        <p class="eyebrow">CHRÁNĚNÁ ZÓNA</p>
+        <h1 class="title">Administrace</h1>
+        <p class="desc">Přihlas se do hlavní správy RoxySMP. Přístup je určen pouze administrátorovi.</p>
+        <form id="loginForm" autocomplete="on">
+          <label for="username">Uživatelské jméno</label>
+          <input id="username" name="username" autocomplete="username" maxlength="32" required>
+          <label for="password">Heslo</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+          <button id="loginButton" type="submit">PŘIHLÁSIT SE <span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+        <p class="small"><a href="index.html">← ZPĚT NA VEŘEJNÝ WEB</a></p>
+      </div>
+      <div class="dashboard" id="dashboardView">
+        <p class="eyebrow">PŘÍSTUP POTVRZEN</p>
+        <h1 class="title">Vítej v administraci.</h1>
+        <p class="desc">Přihlášení proběhlo úspěšně. Session je ověřena serverem RoxySMP.</p>
+        <div class="stat"><strong id="adminName">Administrátor</strong><span>Aktivní administrátorská session</span></div>
+        <div class="sections">
+          <div class="section"><b>Tým / Admini</b><span>Role a členové týmu</span></div>
+          <div class="section"><b>Banlist</b><span>Správa trestů</span></div>
+          <div class="section"><b>Leaderboardy</b><span>Kategorie a pořadí</span></div>
+          <div class="section"><b>Úvodní stránka</b><span>Texty a obsah webu</span></div>
+        </div>
+        <p class="message ok" id="dashboardMessage">Server ověřil tvoji identitu.</p>
+        <button class="logout" id="logoutButton" type="button">ODHLÁSIT SE</button>
+        <p class="small"><a href="index.html">← ZPĚT NA VEŘEJNÝ WEB</a></p>
+      </div>
+    </section>
+  </main>
+  <script>
+    "use strict";
+    const API = "https://roxysmp-backend.roxysmp.workers.dev";
+    const CSRF_KEY = "roxy_admin_csrf";
+    const loginView = document.getElementById("loginView");
+    const dashboardView = document.getElementById("dashboardView");
+    const message = document.getElementById("message");
+    const loginButton = document.getElementById("loginButton");
+    const form = document.getElementById("loginForm");
+
+    async function readResponse(response) {
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Požadavek se nepodařilo dokončit.");
+      return data;
+    }
+    function showDashboard(username) {
+      loginView.classList.add("hidden");
+      dashboardView.classList.add("show");
+      document.getElementById("adminName").textContent = username || "Administrátor";
+    }
+    async function verifySession() {
+      const response = await fetch(API + "/api/admin/me", {
+        method: "GET", credentials: "include", cache: "no-store"
+      });
+      const data = await readResponse(response);
+      if (!data.authenticated) throw new Error("Session není aktivní.");
+      showDashboard(data.username);
+    }
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      message.classList.remove("ok");
+      message.textContent = "";
+      loginButton.disabled = true;
+      loginButton.textContent = "OVĚŘUJI…";
+      try {
+        const response = await fetch(API + "/api/admin/login", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: document.getElementById("username").value.trim(),
+            password: document.getElementById("password").value
+          })
+        });
+        const data = await readResponse(response);
+        if (typeof data.csrfToken !== "string" || !data.csrfToken) {
+          throw new Error("Server nevrátil bezpečnostní token. Přihlášení nebylo dokončeno.");
+        }
+        sessionStorage.setItem(CSRF_KEY, data.csrfToken);
+        await verifySession();
+        form.reset();
+      } catch (error) {
+        sessionStorage.removeItem(CSRF_KEY);
+        message.textContent = error.message || "Nepodařilo se spojit se serverem.";
+      } finally {
+        loginButton.disabled = false;
+        loginButton.innerHTML = 'PŘIHLÁSIT SE <span aria-hidden="true">↗</span>';
+      }
+    });
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      const token = sessionStorage.getItem(CSRF_KEY);
+      if (!token) {
+        message.textContent = "Bezpečnostní token chybí. Přihlas se prosím znovu.";
+        dashboardView.classList.remove("show");
+        loginView.classList.remove("hidden");
+        return;
+      }
+      const button = document.getElementById("logoutButton");
+      button.disabled = true;
+      try {
+        await readResponse(await fetch(API + "/api/admin/logout", {
+          method: "POST", credentials: "include",
+          headers: { "X-CSRF-Token": token }
+        }));
+        sessionStorage.removeItem(CSRF_KEY);
+        dashboardView.classList.remove("show");
+        loginView.classList.remove("hidden");
+        message.classList.add("ok");
+        message.textContent = "Byl jsi bezpečně odhlášen.";
+      } catch (error) {
+        document.getElementById("dashboardMessage").textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    verifySession().catch(() => {
+      sessionStorage.removeItem(CSRF_KEY);
+    });
+  </script>
+</body>
+</html>
