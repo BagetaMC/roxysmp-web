@@ -65,7 +65,7 @@
       const avatarFrame=document.createElement("div"); avatarFrame.className="team-avatar-frame";
       const avatar=document.createElement("img"); avatar.className="team-avatar";
       avatar.alt="Minecraft hlava hráče "+member.username; avatar.loading="lazy";
-      const customAvatar=typeof member.skinAvatar==="string"&&member.skinAvatar.length<=15000&&/^data:image\\/png;base64,[A-Za-z0-9+/]+=*$/.test(member.skinAvatar);
+      const customAvatar=typeof member.skinAvatar==="string"&&member.skinAvatar.length<=15000&&member.skinAvatar.startsWith("data:image/png;base64,");
       avatar.src=customAvatar?member.skinAvatar:"https://mc-heads.net/avatar/"+encodeURIComponent(member.username)+"/128";
       avatar.onerror=()=>{avatar.remove();const fallback=document.createElement("span");fallback.className="team-avatar-fallback";fallback.textContent="?";fallback.setAttribute("aria-label","Avatar se nepodařilo načíst");avatarFrame.append(fallback)};
       avatarFrame.append(avatar);
