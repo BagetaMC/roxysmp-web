@@ -1,2 +1,85 @@
-<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11131C"><title>Banlist | RoxySMP</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=exo2-buttons-2"><script src="script.js" defer></script></head><body><header class="site-header"><a class="brand" href="index.html" aria-label="RoxySMP — domů"><img src="roxy-logo.png" alt="RoxySMP"></a><button class="menu-toggle" id="menuToggle" aria-label="Otevřít navigaci" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button><nav class="menu-panel" id="mainNav" aria-label="Hlavní navigace" hidden><div class="menu-heading"><span>ROXYSMP</span><button class="menu-close" id="menuClose" aria-label="Zavřít navigaci">×</button></div><a href="index.html"><span>01</span> Domů <b>↗</b></a><a href="tym.html"><span>02</span> Tým / Admini <b>↗</b></a><a href="banlist.html"><span>03</span> Banlist <b>↗</b></a><a href="novinky.html"><span>04</span> Novinky <b>↗</b></a><a href="statistiky.html"><span>05</span> Statistiky <b>↗</b></a><a href="pravidla.html"><span>06</span> Pravidla <b>↗</b></a>
-      <a href="admin.html"><span>07</span> Administrace <b>↗</b></a><div class="menu-foot">TVŮJ SVĚT. TVOJE DOBRODRUŽSTVÍ.</div></nav></header><main class="subpage"><div class="subpage-head"><p class="eyebrow">TRANSPARENTNÍ PŘEHLED TRESTŮ</p><h1>Banlist</h1><p>Oficiální informace projektu RoxySMP. Tato sekce se bude průběžně doplňovat.</p></div><section class="content-panel"><div class="panel-top"><div><h2>Veřejný přehled trestů</h2><p>Ban, mute a warn. Záznamy se zobrazí po spuštění serveru a napojení ověřeného zdroje dat.</p></div><span class="status-chip">ZATÍM BEZ DAT</span></div><div class="filter-row"><span class="filter-pill active">Všechny tresty</span><span class="filter-pill">Ban</span><span class="filter-pill">Mute</span><span class="filter-pill">Warn</span></div><div class="empty-table"><div class="empty-symbol">⌕</div><strong>Žádné záznamy</strong><span>Banlist zatím neobsahuje žádné veřejné záznamy.</span></div><p class="fine-print">Veřejně zobrazíme pouze nezbytné informace o trestu. Úpravy záznamů budou možné jen přes zabezpečenou administraci s kontrolou oprávnění.</p></section></main><footer class="site-footer"><a href="index.html" class="footer-brand">ROXY<span>SMP</span></a><span>© <span id="year"></span> RoxySMP</span><a href="#">NAHORU ↑</a></footer><div class="toast" id="toast" role="status" aria-live="polite"></div></body></html>
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11131C">
+  <meta name="description" content="Veřejný přehled ověřených trestů na RoxySMP.">
+  <title>Banlist | RoxySMP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=exo2-buttons-2"><script src="script.js" defer></script>
+  <style>
+    .ban-filters{display:flex;gap:8px;flex-wrap:wrap;margin:25px 0 16px}
+    .ban-filter{padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);font:700 11px "Exo 2",sans-serif;cursor:pointer}
+    .ban-filter[aria-pressed="true"]{background:var(--turq);border-color:var(--turq);color:#071d1c}
+    .ban-table{display:grid;gap:10px}
+    .ban-row{display:grid;grid-template-columns:1.1fr .7fr 1.8fr 1fr;gap:12px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:11px;background:#11131c66;font-size:13px}
+    .ban-row strong{overflow-wrap:anywhere}.ban-type{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--turq)}
+    .ban-muted{color:var(--muted);font-size:11px;line-height:1.5}
+    @media(max-width:650px){.ban-row{grid-template-columns:1fr 1fr;gap:8px}.ban-row .ban-reason{grid-column:1/-1}.ban-row .ban-dates{grid-column:1/-1}}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="RoxySMP — domů"><img src="roxy-logo.png" alt="RoxySMP"></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Otevřít navigaci" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
+    <nav class="menu-panel" id="mainNav" aria-label="Hlavní navigace" hidden>
+      <div class="menu-heading"><span>ROXYSMP</span><button class="menu-close" id="menuClose" aria-label="Zavřít navigaci">×</button></div>
+      <a href="index.html"><span>01</span> Domů <b>↗</b></a><a href="tym.html"><span>02</span> Tým / Admini <b>↗</b></a><a href="banlist.html" aria-current="page"><span>03</span> Banlist <b>↗</b></a><a href="novinky.html"><span>04</span> Novinky <b>↗</b></a><a href="statistiky.html"><span>05</span> Statistiky <b>↗</b></a><a href="pravidla.html"><span>06</span> Pravidla <b>↗</b></a><a href="admin.html"><span>07</span> Administrace <b>↗</b></a>
+      <div class="menu-foot">TVŮJ SVĚT. TVOJE DOBRODRUŽSTVÍ.</div>
+    </nav>
+  </header>
+  <main class="subpage">
+    <div class="subpage-head"><p class="eyebrow">TRANSPARENTNÍ PŘEHLED TRESTŮ</p><h1>Banlist</h1><p>Veřejný přehled ověřených trestů projektu RoxySMP. Záznamy spravuje pouze oprávněný administrátor.</p></div>
+    <section class="content-panel">
+      <div class="panel-top"><div><h2>Veřejný přehled trestů</h2><p>Ban, mute a warn. Zobrazujeme pouze herní nick, typ trestu, stručný důvod a data.</p></div><span class="status-chip" id="banStatus">NAČÍTÁNÍ</span></div>
+      <div class="ban-filters" role="group" aria-label="Filtrovat tresty">
+        <button class="ban-filter" type="button" data-filter="all" aria-pressed="true">Všechny</button>
+        <button class="ban-filter" type="button" data-filter="Ban" aria-pressed="false">Ban</button>
+        <button class="ban-filter" type="button" data-filter="Mute" aria-pressed="false">Mute</button>
+        <button class="ban-filter" type="button" data-filter="Warn" aria-pressed="false">Warn</button>
+      </div>
+      <div class="ban-table" id="banEntries" aria-live="polite"><div class="empty-table"><strong>Načítáme banlist…</strong></div></div>
+      <p class="fine-print">Banlist je informační přehled. Neobsahuje interní poznámky ani osobní kontaktní údaje. Pokud je záznam chybný, obrať se na tým RoxySMP.</p>
+    </section>
+  </main>
+  <footer class="site-footer"><a href="index.html" class="footer-brand">ROXY<span>SMP</span></a><span>© <span id="year"></span> RoxySMP</span><a href="#">NAHORU ↑</a></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    "use strict";
+    const API_URL="https://roxysmp-backend.roxysmp.workers.dev";
+    let allBans=[];let activeFilter="all";
+    const root=document.getElementById("banEntries");
+    const status=document.getElementById("banStatus");
+    function makeCell(tag,text,className){const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;return el}
+    function renderBans(){
+      root.replaceChildren();
+      const rows=allBans.filter(x=>activeFilter==="all"||x.type===activeFilter);
+      if(!rows.length){const empty=document.createElement("div");empty.className="empty-table";empty.append(makeCell("strong","Žádné záznamy"));empty.append(makeCell("span",allBans.length?"Pro tento typ trestu zatím nejsou záznamy.":"Banlist zatím neobsahuje žádné veřejné záznamy."));root.append(empty);return}
+      rows.forEach(b=>{
+        const row=document.createElement("article");row.className="ban-row";
+        row.append(makeCell("strong",b.username));
+        row.append(makeCell("span",b.type,"ban-type"));
+        row.append(makeCell("span",b.reason,"ban-reason"));
+        const dates=document.createElement("span");dates.className="ban-muted ban-dates";
+        dates.textContent=b.expires?"Od "+b.date+" · Do "+b.expires:"Od "+b.date+" · Bez data ukončení";
+        row.append(dates);root.append(row);
+      });
+    }
+    document.querySelectorAll(".ban-filter").forEach(button=>button.addEventListener("click",()=>{
+      activeFilter=button.dataset.filter;
+      document.querySelectorAll(".ban-filter").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+      renderBans();
+    }));
+    (async()=>{
+      try{
+        const response=await fetch(API_URL+"/api/content?section=banlist",{credentials:"omit",cache:"no-store"});
+        if(!response.ok)throw new Error("Banlist se nepodařilo načíst.");
+        const data=await response.json();
+        allBans=(data.items||[]).map(x=>x.payload).filter(p=>p&&typeof p.username==="string"&&typeof p.reason==="string"&&["Ban","Mute","Warn"].includes(p.type)&&typeof p.date==="string").map(p=>({username:p.username,reason:p.reason,type:p.type,date:p.date,expires:typeof p.expires==="string"?p.expires:""}));
+        status.textContent=allBans.length?"ZÁZNAMY: "+allBans.length:"ZATÍM BEZ DAT";
+        renderBans();
+      }catch(error){status.textContent="NEDOSTUPNÉ";root.replaceChildren();const empty=document.createElement("div");empty.className="empty-table";empty.append(makeCell("strong","Banlist se nepodařilo načíst"));empty.append(makeCell("span","Zkus stránku obnovit později."));root.append(empty)}
+    })();
+  </script>
+</body>
+</html>
