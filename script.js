@@ -112,3 +112,19 @@ if (year) year.textContent = String(new Date().getFullYear());
   }
  }catch(error){console.warn("User navigation unavailable");}
 })();
+
+
+// The administration link is visible only with a valid administrator session.
+// The Worker still enforces authorization on every admin endpoint.
+(async function loadAdminNavigation(){
+ const link=document.getElementById("adminNavLink");
+ if(!link)return;
+ try{
+  const response=await fetch("https://roxysmp-backend.roxysmp.workers.dev/api/admin/me",{credentials:"include",cache:"no-store"});
+  if(!response.ok)return;
+  const data=await response.json();
+  if(data&&data.authenticated===true&&typeof data.username==="string"){
+   link.hidden=false;
+  }
+ }catch(error){console.warn("Admin navigation unavailable");}
+})();
