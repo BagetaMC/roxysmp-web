@@ -854,3 +854,18 @@ h1, h2, h3, .section-heading h2, .subpage-head h1,
 @media(max-width:650px) { .team-page{padding-top:52px}.team-heading{margin-bottom:37px}.team-section-heading{gap:12px;margin-bottom:22px}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.team-card{padding:18px 10px 17px;border-radius:13px}.team-avatar-frame{width:88px;height:88px;margin-bottom:13px;border-radius:12px}.team-member-name{font-size:15px}.team-member-role{font-size:10px;letter-spacing:.7px}.team-member-since{font-size:10px}.team-contact{min-height:34px;margin-top:13px;padding:0 10px;font-size:10px}.team-empty{font-size:12px} }
 @media(max-width:360px) { .team-grid{grid-template-columns:1fr}.team-card{padding:22px 16px}.team-avatar-frame{width:100px;height:100px}.team-member-name{font-size:17px} }
 @media(prefers-reduced-motion:reduce) { .team-card,.team-contact{transition:none} }
+
+
+/* Centered RoxySMP footer */
+.site-footer{min-height:290px;padding:42px 20px 30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;background:#101116;border-top:1px solid rgba(255,255,255,.07)}
+.footer-brand{display:block;font:900 clamp(27px,5vw,36px)/1 var(--display);letter-spacing:2px;background:linear-gradient(100deg,#7657f6,#4389ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.footer-copyright{margin:0;color:#85858f;font-size:12px;letter-spacing:.15px}
+.footer-socials{display:flex;align-items:center;justify-content:center;gap:13px;margin:5px 0}
+.footer-social{width:43px;height:43px;display:grid;place-items:center;border-radius:50%;background:#292a31;color:#fff;border:1px solid rgba(255,255,255,.06);transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
+.footer-social:hover{transform:translateY(-3px);background:#383943;box-shadow:0 7px 22px rgba(0,0,0,.25)}
+.footer-social svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.footer-social .social-fill,.footer-youtube-play{fill:currentColor;stroke:none}
+.privacy-footer-link{color:#a5a5b0;font-size:11px;font-weight:600;letter-spacing:.35px;text-decoration:underline;text-underline-offset:3px}
+.footer-credit{margin:3px 0 0;color:#92929d;font-size:11px;letter-spacing:.2px}
+.footer-credit span{color:#9664f5}.footer-credit strong{color:#d8d8e2;font-weight:700}
+@media(max-width:650px){.site-footer{min-height:275px;padding:38px 18px 28px;gap:14px}.footer-social{width:42px;height:42px}}
