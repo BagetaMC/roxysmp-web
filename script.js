@@ -68,7 +68,7 @@ discordTargets.forEach(link => {
 // Shared support contacts are rendered in every public-page footer.
 (function addSupportContacts(){
  const footer=document.querySelector(".site-footer");
- if(!footer || footer.querySelector(".footer-contact"))return;
+ if(!footer || footer.querySelector(".footer-contact, .footer-support"))return;
  const section=document.createElement("section");
  section.className="footer-contact";
  section.setAttribute("aria-label","Kontakt při problémech");
