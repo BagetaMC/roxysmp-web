@@ -85,6 +85,9 @@
             <textarea id="homeHeroCopy" maxlength="500" rows="3" placeholder="Text v hlavní úvodní části"></textarea>
             <label for="homeWhyIntro">Úvod sekce Proč hrát u nás</label>
             <textarea id="homeWhyIntro" maxlength="500" rows="3"></textarea>
+            <label for="homeOriginStory">Jak vzniklo RoxySMP? (volitelné, přibližně 10 vět)</label>
+            <textarea id="homeOriginStory" maxlength="2500" rows="7" placeholder="Sem později napiš příběh vzniku RoxySMP. Zatím může zůstat prázdné."></textarea>
+            <small style="display:block;color:var(--muted);margin:5px 0 14px">Maximálně 2 500 znaků. Pokud pole zůstane prázdné, sekce se na homepage nezobrazí.</small>
             <div class="sections" style="grid-template-columns:1fr">
               <div><label for="homeFeature1Title">Karta 1 — nadpis</label><input id="homeFeature1Title" maxlength="70"><label for="homeFeature1Text">Karta 1 — text</label><textarea id="homeFeature1Text" maxlength="300" rows="2"></textarea></div>
               <div><label for="homeFeature2Title">Karta 2 — nadpis</label><input id="homeFeature2Title" maxlength="70"><label for="homeFeature2Text">Karta 2 — text</label><textarea id="homeFeature2Text" maxlength="300" rows="2"></textarea></div>
@@ -298,12 +301,15 @@
       const p=homeRecord&&homeRecord.payload&&typeof homeRecord.payload==="object"?homeRecord.payload:homeDefaults;
       const vals=[p.heroCopy??homeDefaults.heroCopy,p.whyIntro??homeDefaults.whyIntro,p.feature1Title??homeDefaults.feature1Title,p.feature1Text??homeDefaults.feature1Text,p.feature2Title??homeDefaults.feature2Title,p.feature2Text??homeDefaults.feature2Text,p.feature3Title??homeDefaults.feature3Title,p.feature3Text??homeDefaults.feature3Text,p.feature4Title??homeDefaults.feature4Title,p.feature4Text??homeDefaults.feature4Text];
       homeFields.forEach((id,i)=>setField(id,vals[i]));
+      setField("homeOriginStory",p.originStory??"");
     }
     function setHomeMessage(t,ok=false){const el=document.getElementById("homeMessage");el.textContent=t;el.classList.toggle("ok",ok)}
     document.getElementById("saveHome").addEventListener("click",async()=>{
       const values=homeFields.map(id=>document.getElementById(id).value.trim());
       if(values.some(v=>!v)){setHomeMessage("Vyplň všechna pole homepage.");return}
-      const payload={heroCopy:values[0],whyIntro:values[1],feature1Title:values[2],feature1Text:values[3],feature2Title:values[4],feature2Text:values[5],feature3Title:values[6],feature3Text:values[7],feature4Title:values[8],feature4Text:values[9]};
+      const originStory=document.getElementById("homeOriginStory").value.trim();
+      if(originStory.length>2500){setHomeMessage("Příběh může mít maximálně 2 500 znaků.");return}
+      const payload={heroCopy:values[0],whyIntro:values[1],feature1Title:values[2],feature1Text:values[3],feature2Title:values[4],feature2Text:values[5],feature3Title:values[6],feature3Text:values[7],feature4Title:values[8],feature4Text:values[9],originStory};
       try{await saveItem("home","homepage",payload,0);await loadHome();setHomeMessage("Homepage byla uložena.",true)}catch(e){setHomeMessage(e.message)}
     });
     function setBanMessage(t,ok=false){const el=document.getElementById("banMessage");el.textContent=t;el.classList.toggle("ok",ok)}
