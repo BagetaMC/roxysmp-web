@@ -98,10 +98,15 @@ if (year) year.textContent = String(new Date().getFullYear());
  const profileLink=document.getElementById("profileNavLink");
  if(!profileLink)return;
  try{
-  const response=await fetch(API_URL+"/api/account/me",{credentials:"include",cache:"no-store"});
-  if(!response.ok)return;
-  const data=await response.json();
-  if(data.authenticated&&data.user){
+  let data;
+  if(window.roxySessionCheck){
+   data=await window.roxySessionCheck;
+  }else{
+   const response=await fetch(API_URL+"/api/account/me",{credentials:"include",cache:"no-store"});
+   if(!response.ok)return;
+   data=await response.json();
+  }
+  if(data&&data.authenticated&&data.user){
    if(data.csrfToken)sessionStorage.setItem("roxy_user_csrf",data.csrfToken);
    profileLink.textContent=String(data.user.minecraftNick||"Můj profil");
   }
