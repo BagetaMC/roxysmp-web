@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11131C">
+<meta name="robots" content="noindex,nofollow">
+<title>Nový účet | RoxySMP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#11131c;--panel:#191c29;--purple:#9664f5;--turq:#20d6c5;--text:#f5f6fa;--muted:#a6a9b7;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 15%,#9664f51c,transparent 36%),radial-gradient(ellipse at 90% 80%,#20d6c512,transparent 35%),var(--bg);color:var(--text);font-family:"Exo 2",sans-serif}
+a{color:var(--turq)}.top{height:72px;padding:0 22px;display:flex;align-items:center;border-bottom:1px solid var(--line)}.top a{font-weight:900;text-decoration:none;letter-spacing:2px}
+main{width:min(520px,calc(100% - 32px));margin:42px auto 70px}.heading{text-align:center;margin-bottom:26px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--turq);font-weight:800}.heading h1{font-size:clamp(34px,7vw,50px);margin:10px 0;background:linear-gradient(90deg,var(--turq),#b58aff);background-clip:text;-webkit-background-clip:text;color:transparent}.heading p{color:var(--muted);margin:0}
+.panel{background:linear-gradient(145deg,#1d2030,#151824);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,30px);box-shadow:0 20px 70px #0003}.panel[hidden]{display:none}.panel h2{margin:0 0 8px;font-size:23px}.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 20px}
+label{display:block;font-size:13px;font-weight:700;margin:15px 0 7px}input{width:100%;padding:14px 15px;border:1px solid #ffffff20;border-radius:10px;background:#10131e;color:var(--text);font:500 15px "Exo 2",sans-serif;outline:none}input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9664f526}
+button{border:0;border-radius:10px;padding:13px 18px;font:800 12px "Exo 2",sans-serif;letter-spacing:.6px;cursor:pointer}.primary{width:100%;margin-top:20px;background:linear-gradient(100deg,#8755e7,#b06cf4);color:white}.primary:disabled{opacity:.55;cursor:wait}.secondary{background:transparent;color:var(--turq);padding:10px 0;text-decoration:underline;text-underline-offset:3px}.links{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:20px;color:var(--muted);font-size:14px}.status{display:none;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#11131c;color:#ddd;font-size:14px;line-height:1.5}.status.show{display:block}.status.error{border-color:#e87979;color:#ffcaca}.status.success{border-color:#20d6c566;color:#b9fff4}.fine{color:#858a9b;font-size:12px;line-height:1.6;margin-top:15px}.nick{font-size:28px;font-weight:800;color:#c39bff;margin:18px 0}.account-email{color:var(--muted);overflow-wrap:anywhere}.account-actions{display:grid;gap:8px;margin-top:18px}.account-actions button{background:#30364c;color:white}.back{margin:0 0 14px}.foot{text-align:center;color:#777e91;font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<header class="top"><a href="index.html">ROXYSMP</a></header>
+<main>
+<div class="heading"><div class="eyebrow">ROXYSMP COMMUNITY</div><h1>NOVÝ ÚČET</h1><p>Nové přihlašování přes zabezpečený Supabase Auth.</p></div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<section id="loginPanel" class="panel">
+<h2>Přihlášení</h2><p class="sub">Přihlas se ke svému účtu RoxySMP.</p>
+<form id="loginForm">
+<label for="loginEmail">E-mail</label><input id="loginEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
+<label for="loginPassword">Heslo</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+<button class="primary" type="submit">PŘIHLÁSIT SE</button>
+</form>
+<div class="links"><button class="secondary" id="showForgot" type="button">Zapomněl/a jsi heslo?</button><span>Ještě nemáš účet? <button class="secondary" id="showRegister" type="button">Vytvoř si účet</button></span></div>
+</section>
+<section id="registerPanel" class="panel" hidden>
+<button class="secondary back" data-panel="login" type="button">← Zpět na přihlášení</button><h2>Vytvořit účet</h2><p class="sub">Použij e-mail, silné heslo a svůj Minecraft nick.</p>
+<form id="registerForm">
+<label for="registerNick">Minecraft nick</label><input id="registerNick" name="minecraftNick" autocomplete="nickname" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" required>
+<label for="registerEmail">E-mail</label><input id="registerEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
+<label for="registerPassword">Heslo</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+<p class="fine">Heslo musí mít alespoň 12 znaků. Minecraft nick je profilové jméno; nepotvrzuje vlastnictví Minecraft účtu.</p>
+<button class="primary" type="submit">VYTVOŘIT ÚČET</button>
+</form>
+</section>
+<section id="forgotPanel" class="panel" hidden>
+<button class="secondary back" data-panel="login" type="button">← Zpět na přihlášení</button><h2>Obnova hesla</h2><p class="sub">Pošleme ti odkaz pro nastavení nového hesla.</p>
+<form id="forgotForm"><label for="forgotEmail">E-mail účtu</label><input id="forgotEmail" name="email" type="email" autocomplete="email" maxlength="254" required><button class="primary" type="submit">POSLAT ODKAZ</button></form>
+</section>
+<section id="resetPanel" class="panel" hidden>
+<h2>Nastavit nové heslo</h2><p class="sub">Odkaz byl ověřen. Zadej nové heslo.</p>
+<form id="resetForm"><label for="resetPassword">Nové heslo</label><input id="resetPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><label for="resetConfirm">Potvrdit nové heslo</label><input id="resetConfirm" name="confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><button class="primary" type="submit">ULOŽIT HESLO</button></form>
+</section>
+<section id="accountPanel" class="panel" hidden>
+<h2>Jsi přihlášený</h2><div id="accountNick" class="nick"></div><p id="accountEmail" class="account-email"></p>
+<div class="account-actions"><button id="profileButton" type="button">MŮJ PROFIL</button><button id="logoutButton" type="button">ODHLÁSIT SE</button></div>
+</section>
+<p class="foot">Nový systém zatím běží souběžně se stávajícím přihlášením.</p>
+</main>
+<script type="module">
+import { supabase } from "./supabase-client.js";
+
+const statusBox=document.getElementById("status");
+const panels=["login","register","forgot","reset","account"];
+function showPanel(name){for(const key of panels)document.getElementById(key+"Panel").hidden=key!==name;clearStatus();}
+function showStatus(message,type="success"){statusBox.textContent=message;statusBox.className="status show "+type;}
+function clearStatus(){statusBox.textContent="";statusBox.className="status";}
+function redirectUrl(query){const url=new URL("ucet-supabase.html",location.href);url.search=query;return url.toString();}
+function friendlyError(error){
+ const code=String(error?.code||"");
+ if(code==="email_not_confirmed")return "Nejdřív ověř svůj e-mail. Pokud zpráva nedorazila, použij opětovné zaslání.";
+ if(code==="invalid_credentials")return "E-mail nebo heslo není správné.";
+ if(code==="over_email_send_rate_limit"||code==="email_rate_limit_exceeded")return "Limit odesílání e-mailů byl dosažen. Zkus to později.";
+ if(code==="email_address_not_authorized")return "Výchozí e-mailová služba Supabase dovoluje odesílat jen na adresy členů organizace. Pro běžné uživatele musíme nastavit vlastní odesílání.";
+ return error?.message||"Požadavek se nepodařilo dokončit.";
+}
+async function loadAccount(user){
+ const {data,error}=await supabase.from("profiles").select("minecraft_nick,status").eq("id",user.id).maybeSingle();
+ if(error)throw error;
+ if(!data)throw new Error("Profil účtu nebyl nalezen.");
+ document.getElementById("accountNick").textContent=data.minecraft_nick;
+ document.getElementById("accountEmail").textContent=user.email||"";
+ showPanel("account");
+}
+function setBusy(form,busy){const button=form.querySelector("button[type=submit]");if(button){button.disabled=busy;button.dataset.original||=(button.textContent);button.textContent=busy?"PRACUJI…":button.dataset.original;}}
+document.getElementById("showRegister").addEventListener("click",()=>showPanel("register"));
+document.getElementById("showForgot").addEventListener("click",()=>showPanel("forgot"));
+document.querySelectorAll("[data-panel]").forEach(button=>button.addEventListener("click",()=>showPanel(button.dataset.panel)));
+
+document.getElementById("registerForm").addEventListener("submit",async event=>{
+ event.preventDefault();clearStatus();const form=event.currentTarget;const f=new FormData(form);const email=String(f.get("email")).trim().toLowerCase();const nick=String(f.get("minecraftNick")).trim();const password=String(f.get("password"));
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(nick)){showStatus("Minecraft nick musí mít 3–16 znaků: písmena, číslice nebo podtržítko.","error");return;}
+ setBusy(form,true);
+ try{
+  const {data,error}=await supabase.auth.signUp({email,password,options:{data:{minecraft_nick:nick},emailRedirectTo:redirectUrl("verified=1")}});
+  if(error)throw error;
+  form.reset();
+  if(data.session&&data.user){await loadAccount(data.user);showStatus("Účet byl vytvořen a přihlášení je aktivní.");}
+  else showStatus("Účet byl založen. Zkontroluj e-mail a potvrď svou adresu. Pokud zpráva nedorazí, použij možnost přihlášení a opětovného zaslání ověření.");
+ }catch(error){showStatus(friendlyError(error),"error");}
+ finally{setBusy(form,false);}
+});
+
+document.getElementById("loginForm").addEventListener("submit",async event=>{
+ event.preventDefault();clearStatus();const form=event.currentTarget;const f=new FormData(form);setBusy(form,true);
+ try{const {data,error}=await supabase.auth.signInWithPassword({email:String(f.get("email")).trim().toLowerCase(),password:String(f.get("password"))});if(error)throw error;await loadAccount(data.user);showStatus("Přihlášení proběhlo úspěšně.");}
+ catch(error){showStatus(friendlyError(error),"error");}
+ finally{setBusy(form,false);}
+});
+
+document.getElementById("forgotForm").addEventListener("submit",async event=>{
+ event.preventDefault();clearStatus();const form=event.currentTarget;const email=String(new FormData(form).get("email")).trim().toLowerCase();setBusy(form,true);
+ try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:redirectUrl("reset=1")});if(error)throw error;form.reset();showStatus("Pokud účet existuje, odešleme odkaz pro obnovu hesla.");}
+ catch(error){showStatus(friendlyError(error),"error");}
+ finally{setBusy(form,false);}
+});
+
+document.getElementById("resetForm").addEventListener("submit",async event=>{
+ event.preventDefault();clearStatus();const form=event.currentTarget;const f=new FormData(form);const password=String(f.get("password"));if(password!==String(f.get("confirm"))){showStatus("Hesla se neshodují.","error");return;}setBusy(form,true);
+ try{const {data:{session}}=await supabase.auth.getSession();if(!session)throw new Error("Odkaz pro obnovu hesla už není platný. Požádej o nový.");const {error}=await supabase.auth.updateUser({password});if(error)throw error;form.reset();showPanel("login");showStatus("Heslo bylo změněno. Nyní se můžeš přihlásit.");}
+ catch(error){showStatus(friendlyError(error),"error");}
+ finally{setBusy(form,false);}
+});
+
+document.getElementById("logoutButton").addEventListener("click",async()=>{
+ const {error}=await supabase.auth.signOut({scope:"local"});if(error){showStatus(friendlyError(error),"error");return;}showPanel("login");showStatus("Byl/a jsi odhlášen/a.");
+});
+document.getElementById("profileButton").addEventListener("click",()=>location.href="profil-supabase.html");
+
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"){showPanel("reset");}
+ if(event==="SIGNED_OUT"){showPanel("login");}
+});
+
+(async()=>{
+ const params=new URLSearchParams(location.search);
+ const {data:{session}}=await supabase.auth.getSession();
+ if(params.has("reset")){if(session)showPanel("reset");else{showPanel("login");showStatus("Odkaz pro obnovu není platný nebo vypršel. Požádej o nový.","error");}}
+ else if(session?.user){try{await loadAccount(session.user);}catch(error){showStatus(friendlyError(error),"error");}}
+ else showPanel("login");
+ if(params.has("verified")){history.replaceState(null,"",location.pathname);showStatus("E-mail byl potvrzen. Nyní se můžeš přihlásit.");}
+})();
+</script>
+</body>
+</html>
