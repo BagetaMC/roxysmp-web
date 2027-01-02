@@ -47,7 +47,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
     "use strict";
-    const API_URL="https://roxysmp-backend.roxysmp.workers.dev";
+    const SUPABASE_URL="https://iohdbruynxfvgchhhiht.supabase.co";const SUPABASE_KEY="sb_publishable_Yzg7imxSIYcCTC8SQlGZqg_AsCQ0IJb";
     let allBans=[];let activeFilter="all";
     const root=document.getElementById("banEntries");
     const status=document.getElementById("banStatus");
@@ -73,10 +73,11 @@
     }));
     (async()=>{
       try{
-        const response=await fetch(API_URL+"/api/content?section=banlist",{credentials:"omit",cache:"no-store"});
-        if(!response.ok)throw new Error("Banlist se nepodařilo načíst.");
-        const data=await response.json();
-        allBans=(data.items||[]).map(x=>x.payload).filter(p=>p&&typeof p.username==="string"&&typeof p.reason==="string"&&["Ban","Mute","Warn"].includes(p.type)&&typeof p.date==="string").map(p=>({username:p.username,reason:p.reason,type:p.type,date:p.date,expires:typeof p.expires==="string"?p.expires:""}));
+        const {createClient}=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/+esm");
+        const client=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+        const {data,error}=await client.from("site_content").select("payload").eq("section","banlist").order("sort_order");
+        if(error)throw error;
+        allBans=(data||[]).map(x=>x.payload).filter(p=>p&&typeof p.username==="string"&&typeof p.reason==="string"&&["Ban","Mute","Warn"].includes(p.type)&&typeof p.date==="string").map(p=>({username:p.username,reason:p.reason,type:p.type,date:p.date,expires:typeof p.expires==="string"?p.expires:""}));
         status.textContent=allBans.length?"ZÁZNAMY: "+allBans.length:"ZATÍM BEZ DAT";
         renderBans();
       }catch(error){status.textContent="NEDOSTUPNÉ";root.replaceChildren();const empty=document.createElement("div");empty.className="empty-table";empty.append(makeCell("strong","Banlist se nepodařilo načíst"));empty.append(makeCell("span","Zkus stránku obnovit později."));root.append(empty)}
