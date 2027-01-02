@@ -13,7 +13,7 @@ main{width:min(900px,calc(100% - 32px));margin:40px auto 70px}.heading{text-alig
 .panel{padding:clamp(18px,4vw,28px);background:linear-gradient(145deg,#1d2030,#151824);border:1px solid var(--line);border-radius:18px}.status{display:none;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#11131c;font-size:14px;line-height:1.5}.status.show{display:block}.status.error{border-color:#e87979;color:#ffcaca}.status.success{border-color:#20d6c566;color:#b9fff4}
 .list{display:grid;gap:10px}.user{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px;border:1px solid var(--line);border-radius:12px;background:#11131c80}.user-info{min-width:0;flex:1}.nick{font-weight:800;font-size:16px;color:#d9c6ff;overflow-wrap:anywhere}.email{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:3px}.meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}.tag{padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px;font-weight:700}.tag.admin{color:var(--turq);border-color:#20d6c566}.tag.owner{color:#d8b8ff;border-color:#9664f566}
 button{border:0;border-radius:9px;padding:11px 14px;font:800 11px "Exo 2",sans-serif;letter-spacing:.5px;cursor:pointer}.grant{background:linear-gradient(100deg,#20d6c5,#6e9de9);color:#101321}.revoke{background:#3a2630;color:#ffc4ce;border:1px solid #e8797955}.logout{background:#30364c;color:white}.button-row{display:flex;justify-content:center;gap:10px;margin-top:20px}.empty{color:var(--muted);text-align:center;padding:22px}
-</style>
+.editor-panel{margin-top:18px}.editor-panel h2{margin:0 0 8px;font-size:22px}.muted{color:var(--muted);font-size:13px;line-height:1.55}.editor-panel details{border-top:1px solid var(--line);padding:14px 0}.editor-panel summary{font-weight:800;cursor:pointer;padding:7px 0}.editor-panel label{display:block;margin:13px 0 7px;font-size:13px;font-weight:700}.editor-panel input,.editor-panel textarea,.editor-panel select{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid var(--line);border-radius:9px;background:#10131e;color:var(--text);font:inherit;min-height:44px}.editor-panel textarea{resize:vertical}.editor-panel button{width:100%;margin-top:12px;padding:12px;border:0;border-radius:9px;background:linear-gradient(100deg,#20d6c5,#9664f5);color:#101321;font-weight:900}.editor-list{display:grid;gap:8px;margin-top:12px}.editor-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--line);border-radius:9px;overflow-wrap:anywhere}.editor-row button{width:auto;margin:0;background:#3a2630;color:#ffd2d8}.editor-panel hr{border:0;border-top:1px solid var(--line);margin:18px 0}</style>
 </head>
 <body>
 <header><a href="index.html">ROXYSMP</a><button id="logout" class="logout" type="button">ODHLÁSIT</button></header>
@@ -22,6 +22,40 @@ button{border:0;border-radius:9px;padding:11px 14px;font:800 11px "Exo 2",sans-s
 <div id="status" class="status" role="status" aria-live="polite"></div>
 <section class="panel">
 <div id="usersList" class="list"><p class="empty">Ověřuji přístup…</p></div>
+</section>
+
+<section class="panel editor-panel">
+ <h2>Úprava webu</h2><p class="muted">Obsah ukládaný do zabezpečené databáze RoxySMP.</p>
+ <details open><summary>Úvodní stránka</summary>
+  <label>Hlavní úvodní text<textarea id="edHero" maxlength="500" rows="3"></textarea></label>
+  <label>Úvod sekce Proč hrát<textarea id="edWhy" maxlength="500" rows="3"></textarea></label>
+  <label>Příběh RoxySMP<textarea id="edStory" maxlength="2500" rows="5"></textarea></label>
+  <div id="edFeatures"></div><button id="saveHome" type="button">ULOŽIT HOMEPAGE</button><p class="muted" id="homeStatus" role="status"></p>
+ </details>
+ <details><summary>Správa AT týmu</summary>
+  <label>Nová kategorie<input id="teamCatName" maxlength="40" placeholder="Např. ADMIN"></label><label>Emoji (volitelné)<input id="teamCatEmoji" maxlength="8" placeholder="🛡️"></label>
+  <button id="addTeamCat" type="button">PŘIDAT KATEGORII</button>
+  <hr/>
+  <label>Kategorie<select id="teamCatSelect"></select></label>
+  <label>Minecraft nick<input id="teamNick" maxlength="16" placeholder="MinecraftNick"></label>
+  <label>Role / funkce<input id="teamRole" maxlength="60" placeholder="Developer"></label>
+  <label>V AT od<input id="teamSince" maxlength="40" placeholder="1. 1. 2027"></label>
+  <label>Instagram URL<input id="teamInstagram" maxlength="200" placeholder="https://instagram.com/..."></label>
+  <label>Discord URL<input id="teamDiscord" maxlength="200" placeholder="https://discord.com/users/..."></label>
+  <label>Kontaktní e-mail<input id="teamEmail" type="email" maxlength="254"></label>
+  <label>Skin PNG 64×64 (volitelné)<input id="teamSkin" type="file" accept="image/png"></label>
+  <button id="addTeamMember" type="button">PŘIDAT ČLENA</button><p class="muted" id="teamStatus" role="status"></p><div id="teamRows" class="editor-list"></div>
+ </details>
+ <details><summary>Banlist</summary>
+  <label>Minecraft nick<input id="banNick" maxlength="16"></label><label>Typ<select id="banType"><option>Ban</option><option>Mute</option><option>Warn</option></select></label>
+  <label>Důvod<input id="banReason" maxlength="180"></label><label>Datum<input id="banDate" type="date"></label><label>Platnost do (volitelné)<input id="banExpires" type="date"></label>
+  <button id="addBan" type="button">PŘIDAT TREST</button><p class="muted" id="banStatus" role="status"></p><div id="banRows" class="editor-list"></div>
+ </details>
+ <details><summary>Novinky</summary>
+  <label>Nadpis<input id="newsTitle" maxlength="100"></label><label>Text<textarea id="newsBody" maxlength="3000" rows="4"></textarea></label>
+  <button id="addNews" type="button">PŘIDAT NOVINKU</button><p class="muted" id="newsStatus" role="status"></p><div id="newsRows" class="editor-list"></div>
+ </details>
+ <details><summary>Leaderboardy</summary><p class="muted">Leaderboard zatím nemá v Supabase připravenou zdrojovou tabulku ani bezpečné napojení na Minecraft server. Tuto část nezapínám jako falešně funkční editor.</p></details>
 </section>
 <div class="button-row"><button id="reload" class="logout" type="button">OBNOVIT SEZNAM</button></div>
 </main>
@@ -69,6 +103,26 @@ async function loadUsers(){
   card.append(button);list.append(card);
  }
 }
+
+const byId=id=>document.getElementById(id);
+const say=(id,msg)=>{byId(id).textContent=msg};
+const contentTable=supabase.from("site_content");
+async function getContent(section){const {data,error}=await contentTable.select("item_id,payload,sort_order").eq("section",section).order("sort_order");if(error)throw error;return data||[]}
+async function putContent(section,itemId,payload,sortOrder=0){const {error}=await contentTable.upsert({section,item_id:itemId,payload,sort_order:sortOrder,updated_by:currentUser.id},{onConflict:"section,item_id"});if(error)throw error}
+async function removeContent(section,itemId){const {error}=await contentTable.delete().eq("section",section).eq("item_id",itemId);if(error)throw error}
+const defaults={heroCopy:"Vítej na RoxySMP — Minecraft serveru, kde na tebe čekají dungeony, vlastní itemy a prostor pro dobrodružství.",whyIntro:"Stavíme na kvalitním technickém zázemí, vlastním obsahu a prostředí, kam se rád vracíš.",originStory:"",feature1Title:"Výkonný hardware",feature1Text:"Server pohání Ampere Altra Q80-30.",feature2Title:"Dungeony",feature2Text:"Prozkoumávej dungeony a překonávej výzvy.",feature3Title:"Custom itemy",feature3Text:"Vlastní herní předměty pro RoxySMP.",feature4Title:"Kvalitní hosting",feature4Text:"Stabilní hostingové zázemí."};
+let homePayload={...defaults},teamCategories=[],teamMembers=[],banItems=[],newsItems=[];
+function addFeatureFields(){const root=byId("edFeatures");root.replaceChildren();for(let i=1;i<=4;i++){const a=document.createElement("label");a.textContent="Karta "+i+" — nadpis";const title=document.createElement("input");title.id="edF"+i+"T";title.maxLength=70;const b=document.createElement("label");b.textContent="Karta "+i+" — text";const body=document.createElement("textarea");body.id="edF"+i+"B";body.maxLength=300;body.rows=2;root.append(a,title,b,body)}}
+async function loadHomeEditor(){const rows=await getContent("home");const row=rows.find(x=>x.item_id==="homepage");homePayload={...defaults,...(row?.payload||{})};byId("edHero").value=homePayload.heroCopy;byId("edWhy").value=homePayload.whyIntro;byId("edStory").value=homePayload.originStory||"";for(let i=1;i<=4;i++){byId("edF"+i+"T").value=homePayload["feature"+i+"Title"];byId("edF"+i+"B").value=homePayload["feature"+i+"Text"]}}
+byId("saveHome").addEventListener("click",async()=>{try{const p={heroCopy:byId("edHero").value.trim(),whyIntro:byId("edWhy").value.trim(),originStory:byId("edStory").value.trim()};for(let i=1;i<=4;i++){p["feature"+i+"Title"]=byId("edF"+i+"T").value.trim();p["feature"+i+"Text"]=byId("edF"+i+"B").value.trim()}if(Object.values(p).some(v=>typeof v!=="string")||!p.heroCopy||!p.whyIntro||p.originStory.length>2500)throw Error("Zkontroluj povinná pole a délku textů.");await putContent("home","homepage",p);homePayload=p;say("homeStatus","Homepage uložena do Supabase.");}catch(e){say("homeStatus",e.message||"Uložení selhalo.")}});
+async function loadTeamEditor(){const [a,b]=await Promise.all([supabase.from("team_categories").select("id,name,emoji,sort_order").order("sort_order"),supabase.rpc("admin_list_team_members")]);if(a.error)throw a.error;if(b.error)throw b.error;teamCategories=a.data||[];teamMembers=b.data||[];const sel=byId("teamCatSelect");sel.replaceChildren();for(const x of teamCategories){const o=document.createElement("option");o.value=x.id;o.textContent=(x.emoji||"")+" "+x.name;sel.append(o)}const root=byId("teamRows");root.replaceChildren();for(const m of teamMembers){const row=document.createElement("div");row.className="editor-row";const label=document.createElement("span");label.textContent=m.minecraft_nick+" — "+m.role_title;const del=document.createElement("button");del.type="button";del.textContent="SMAZAT";del.addEventListener("click",async()=>{if(!confirm("Opravdu smazat člena "+m.minecraft_nick+"?"))return;const {error}=await supabase.from("team_members").delete().eq("id",m.id);if(error){say("teamStatus",error.message);return}await loadTeamEditor()});row.append(label,del);root.append(row)}}
+byId("addTeamCat").addEventListener("click",async()=>{try{const name=byId("teamCatName").value.trim(),emoji=byId("teamCatEmoji").value.trim();if(!name||name.length>40)throw Error("Název kategorie musí mít 1–40 znaků.");const {error}=await supabase.from("team_categories").insert({name,emoji:emoji||null,sort_order:teamCategories.length});if(error)throw error;byId("teamCatName").value="";byId("teamCatEmoji").value="";await loadTeamEditor();say("teamStatus","Kategorie přidána.");}catch(e){say("teamStatus",e.message||"Chyba.")}});
+byId("addTeamMember").addEventListener("click",async()=>{try{const nick=byId("teamNick").value.trim(),role=byId("teamRole").value.trim(),since=byId("teamSince").value.trim(),category_id=byId("teamCatSelect").value;const instagram=byId("teamInstagram").value.trim(),discord=byId("teamDiscord").value.trim(),email=byId("teamEmail").value.trim();if(!category_id)throw Error("Nejdřív vytvoř kategorii.");if(!/^[A-Za-z0-9_]{3,16}$/.test(nick)||!role||role.length>60)throw Error("Zkontroluj Minecraft nick a roli.");for(const [v,hosts] of [[instagram,["instagram.com"]],[discord,["discord.com","discord.gg"]]])if(v){const u=new URL(v);if(u.protocol!=="https:"||!hosts.some(h=>u.hostname===h||u.hostname.endsWith("."+h))||u.username||u.password)throw Error("Kontaktní odkazy musí být bezpečné HTTPS adresy.");}if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error("Neplatný e-mail.");let skin=null;const file=byId("teamSkin").files[0];if(file){if(file.type!=="image/png"||file.size>1024*1024)throw Error("Skin musí být PNG do 1 MB.");const bitmap=await createImageBitmap(file);try{if(bitmap.width!==64||bitmap.height!==64)throw Error("Skin musí mít 64×64 px.");const cv=document.createElement("canvas");cv.width=cv.height=128;const ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=false;ctx.drawImage(bitmap,8,8,8,8,0,0,128,128);ctx.drawImage(bitmap,40,8,8,8,0,0,128,128);skin=cv.toDataURL("image/png");}finally{bitmap.close()}}const {error}=await supabase.from("team_members").insert({category_id,minecraft_nick:nick,role_title:role,since_text:since||null,contact_instagram:instagram||null,contact_discord:discord||null,contact_email:email||null,skin_avatar:skin,sort_order:teamMembers.length});if(error)throw error;for(const id of ["teamNick","teamRole","teamSince","teamInstagram","teamDiscord","teamEmail","teamSkin"])byId(id).value="";await loadTeamEditor();say("teamStatus","Člen přidán.");}catch(e){say("teamStatus",e.message||"Chyba při ukládání.")}});
+async function loadBanEditor(){banItems=await getContent("banlist");const root=byId("banRows");root.replaceChildren();for(const b of banItems){const row=document.createElement("div");row.className="editor-row";const span=document.createElement("span");span.textContent=(b.payload.username||"?")+" — "+(b.payload.type||"Trest")+" · "+(b.payload.date||"");const del=document.createElement("button");del.type="button";del.textContent="SMAZAT";del.addEventListener("click",async()=>{if(!confirm("Odstranit záznam z banlistu?"))return;try{await removeContent("banlist",b.item_id);await loadBanEditor()}catch(e){say("banStatus",e.message)}});row.append(span,del);root.append(row)}}
+byId("addBan").addEventListener("click",async()=>{try{const username=byId("banNick").value.trim(),type=byId("banType").value,reason=byId("banReason").value.trim(),date=byId("banDate").value,expires=byId("banExpires").value;if(!/^[A-Za-z0-9_]{3,16}$/.test(username)||!reason||reason.length>180||!date||(expires&&expires<date))throw Error("Zkontroluj nick, důvod a data.");const id="ban_"+crypto.randomUUID();await putContent("banlist",id,{username,type,reason,date,expires},banItems.length);await loadBanEditor();say("banStatus","Trest přidán.");}catch(e){say("banStatus",e.message||"Chyba.")}});
+async function loadNewsEditor(){newsItems=await getContent("news");const root=byId("newsRows");root.replaceChildren();for(const n of newsItems){const row=document.createElement("div");row.className="editor-row";const span=document.createElement("span");span.textContent=n.payload.title||"Novinka";const del=document.createElement("button");del.type="button";del.textContent="SMAZAT";del.addEventListener("click",async()=>{if(!confirm("Smazat novinku?"))return;try{await removeContent("news",n.item_id);await loadNewsEditor()}catch(e){say("newsStatus",e.message)}});row.append(span,del);root.append(row)}}
+byId("addNews").addEventListener("click",async()=>{try{const title=byId("newsTitle").value.trim(),body=byId("newsBody").value.trim();if(!title||title.length>100||!body||body.length>3000)throw Error("Vyplň nadpis a text novinky.");await putContent("news","news_"+crypto.randomUUID(),{title,body,createdAt:new Date().toISOString()},newsItems.length);byId("newsTitle").value="";byId("newsBody").value="";await loadNewsEditor();say("newsStatus","Novinka přidána.");}catch(e){say("newsStatus",e.message||"Chyba.")}});
+
 (async()=>{
  const {data:{user},error}=await supabase.auth.getUser();
  if(error||!user){location.replace("ucet-supabase.html");return;}
@@ -97,7 +151,8 @@ async function loadUsers(){
   location.replace("ucet-supabase.html");
   return;
  }
- await loadUsers();
+ addFeatureFields();
+  await Promise.all([loadUsers(),loadHomeEditor(),loadTeamEditor(),loadBanEditor(),loadNewsEditor()]);
 })();
 document.getElementById("reload").addEventListener("click",()=>loadUsers().catch(()=>status("Seznam se nepodařilo obnovit.","error")));
 document.getElementById("logout").addEventListener("click",async()=>{await supabase.auth.signOut({scope:"local"});location.replace("ucet-supabase.html");});
