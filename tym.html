@@ -48,16 +48,18 @@
 
   <script>
     "use strict";
-    const API = "https://roxysmp-backend.roxysmp.workers.dev";
+    const SUPABASE_URL="https://iohdbruynxfvgchhhiht.supabase.co";const SUPABASE_KEY="sb_publishable_Yzg7imxSIYcCTC8SQlGZqg_AsCQ0IJb";
     const categoriesRoot = document.getElementById("teamCategories");
 
-    async function getSection(section) {
-      const response = await fetch(API + "/api/content?section=" + encodeURIComponent(section), {
-        method:"GET", cache:"no-store"
-      });
-      const data = await response.json().catch(()=>({}));
-      if (!response.ok) throw new Error(data.error || "Obsah se nepodařilo načíst.");
-      return data.items || [];
+    async function getTeamData(){
+      const {createClient}=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/+esm");
+      const client=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+      const [a,b]=await Promise.all([
+        client.from("team_categories").select("id,name,emoji,sort_order").order("sort_order"),
+        client.from("team_members").select("id,category_id,minecraft_nick,role_title,since_text,skin_avatar,contact_instagram,contact_discord,sort_order").order("sort_order")
+      ]);
+      if(a.error)throw a.error;if(b.error)throw b.error;
+      return {categories:a.data||[],members:b.data||[]};
     }
 
     function createTeamCard(member) {
@@ -96,21 +98,19 @@
     async function renderTeam(){
       categoriesRoot.textContent="Načítám členy týmu…";
       try{
-        const [categoryItems,memberItems]=await Promise.all([getSection("team_categories"),getSection("team_members")]);
-        const categories=categoryItems.filter(x=>x.payload&&typeof x.payload.category==="string");
-        const members=memberItems.filter(x=>x.payload&&typeof x.payload.username==="string");
+        const {categories,members}=await getTeamData();
         categoriesRoot.replaceChildren();
         categories.forEach((entry,index)=>{
-          const category=entry.payload;
+          const category=entry;
           const section=document.createElement("section");section.className="team-section";
           section.setAttribute("aria-labelledby","team-category-"+index);
           const heading=document.createElement("div");heading.className="team-section-heading";
           const left=document.createElement("span");left.className="team-heading-line";
-          const title=document.createElement("h2");title.id="team-category-"+index;title.textContent=category.category;
+          const title=document.createElement("h2");title.id="team-category-"+index;title.textContent=(category.emoji||"")+" "+category.name;
           const right=document.createElement("span");right.className="team-heading-line";
           heading.append(left,title,right);
           const grid=document.createElement("div");grid.className="team-grid";
-          const own=members.filter(m=>m.payload.categoryId===entry.itemId).map(m=>m.payload).filter(m=>/^[A-Za-z0-9_]{3,16}$/.test(m.username)&&typeof m.role==="string"&&typeof m.since==="string");
+          const own=members.filter(m=>m.category_id===entry.id).map(m=>({username:m.minecraft_nick,role:m.role_title,since:m.since_text||"",skinAvatar:m.skin_avatar||"",contactInstagram:m.contact_instagram||"",contactDiscord:m.contact_discord||""})).filter(m=>/^[A-Za-z0-9_]{3,16}$/.test(m.username)&&typeof m.role==="string");
           if(!own.length){const empty=document.createElement("div");empty.className="team-empty";empty.textContent="Tato kategorie zatím nemá žádné členy.";grid.append(empty)}
           else own.forEach(member=>grid.append(createTeamCard(member)));
           section.append(heading,grid);categoriesRoot.append(section);
