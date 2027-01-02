@@ -60,7 +60,7 @@ document.getElementById("nickForm").addEventListener("submit",async event=>{
 });
 document.getElementById("passwordForm").addEventListener("submit",async event=>{
  event.preventDefault();const form=event.currentTarget;const f=new FormData(form);const current=String(f.get("current")),password=String(f.get("password"));if(password!==String(f.get("confirm"))){status("Nová hesla se neshodují.","error");return;}if(password.length<12){status("Nové heslo musí mít alespoň 12 znaků.","error");return;}busy(form,true);
- try{const {error:reauthError}=await supabase.auth.signInWithPassword({email:currentUser.email,password:current});if(reauthError)throw new Error("Současné heslo není správné.");const {error}=await supabase.auth.updateUser({password});if(error)throw error;form.reset();status("Heslo bylo změněno.");}
+ try{if(!currentUser?.email)throw new Error("U účtu chybí ověřená e-mailová adresa. Přihlas se znovu.");const {data:reauthData,error:reauthError}=await supabase.auth.signInWithPassword({email:currentUser.email,password:current});if(reauthError||reauthData?.user?.id!==currentUser.id)throw new Error("Současné heslo není správné.");const {error}=await supabase.auth.updateUser({password});if(error)throw error;form.reset();status("Heslo bylo změněno.");}
  catch(error){status(error.message||"Heslo se nepodařilo změnit.","error");}
  finally{busy(form,false);}
 });
