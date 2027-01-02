@@ -31,7 +31,7 @@ button{border:0;border-radius:10px;padding:13px 18px;font:800 12px "Exo 2",sans-
 <label for="loginPassword">Heslo</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>
 <button class="primary" type="submit">PŘIHLÁSIT SE</button>
 </form>
-<div class="links"><button class="secondary" id="showForgot" type="button">Zapomněl/a jsi heslo?</button><span>Ještě nemáš účet? <button class="secondary" id="showRegister" type="button">Vytvoř si účet</button></span><span>Máš účet ze staré verze? <button class="secondary" id="showMigration" type="button">Převést starý účet</button></span></div>
+<div class="links"><button class="secondary" id="showForgot" type="button">Zapomněl/a jsi heslo?</button><button class="secondary" id="resendConfirmation" type="button">Znovu poslat ověřovací e-mail</button><span>Ještě nemáš účet? <button class="secondary" id="showRegister" type="button">Vytvoř si účet</button></span><span>Máš účet ze staré verze? <button class="secondary" id="showMigration" type="button">Převést starý účet</button></span></div>
 </section>
 <section id="registerPanel" class="panel" hidden>
 <button class="secondary back" data-panel="login" type="button">← Zpět na přihlášení</button><h2>Vytvořit účet</h2><p class="sub">Použij e-mail, silné heslo a svůj Minecraft nick.</p>
@@ -140,6 +140,18 @@ document.getElementById("mfaCancel").addEventListener("click",async()=>{
  await supabase.auth.signOut({scope:"local"});
  pendingMfaUserId=null;pendingMfaFactorId=null;showPanel("login");
  showStatus("Přihlášení bylo zrušeno.");
+});
+document.getElementById("resendConfirmation").addEventListener("click",async()=>{
+ clearStatus();
+ const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+ if(!email){showStatus("Nejdřív zadej e-mailovou adresu do pole pro přihlášení.","error");return;}
+ const button=document.getElementById("resendConfirmation");button.disabled=true;
+ try{
+  const {error}=await supabase.auth.resend({type:"signup",email,options:{emailRedirectTo:redirectUrl("verified=1")}});
+  if(error)throw error;
+  showStatus("Pokud účet existuje a čeká na ověření, odešleme nový ověřovací e-mail.");
+ }catch(error){showStatus(friendlyError(error),"error");}
+ finally{button.disabled=false;}
 });
 document.getElementById("showRegister").addEventListener("click",()=>showPanel("register"));
 document.getElementById("showForgot").addEventListener("click",()=>showPanel("forgot"));
