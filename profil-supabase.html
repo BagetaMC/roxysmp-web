@@ -27,6 +27,7 @@ button{border:0;border-radius:10px;padding:13px 18px;font:800 12px "Exo 2",sans-
 <form id="nickForm"><label for="newNick">Změnit Minecraft nick</label><input id="newNick" name="nick" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" required><button class="primary" type="submit">ULOŽIT NICK</button></form></article>
 <article class="card"><h2>Změnit heslo</h2><form id="passwordForm"><label for="currentPassword">Současné heslo</label><input id="currentPassword" name="current" type="password" autocomplete="current-password" maxlength="128" required><label for="newPassword">Nové heslo</label><input id="newPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><label for="confirmPassword">Potvrdit nové heslo</label><input id="confirmPassword" name="confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><button class="primary" type="submit">ZMĚNIT HESLO</button></form><p class="note">Požadavek nejprve ověří současné heslo.</p></article>
 <article class="card"><h2>Změnit e-mail</h2><form id="emailForm"><label for="newEmail">Nová e-mailová adresa</label><input id="newEmail" name="email" type="email" autocomplete="email" maxlength="254" required><button class="primary" type="submit">POSLAT OVĚŘOVACÍ ODKAZ</button></form><p class="note">Nová adresa se aktivuje až po ověření e-mailu.</p></article>
+<article class="card"><h2>Dvoufázové ověření (MFA)</h2><p>Chraň účet jednorázovým kódem z autentizační aplikace. MFA zatím připravujeme; administrátorské operace začneme vyžadovat až po dokončení bezpečného nastavení.</p><div id="mfaState" class="note" role="status">Načítám stav MFA…</div><button id="mfaEnroll" class="primary" type="button">NASTAVIT MFA</button><div id="mfaSetup" hidden><p>V autentizační aplikaci přidej nový účet pomocí tohoto tajného klíče:</p><input id="mfaSecret" type="text" readonly autocomplete="off" aria-label="Tajný klíč MFA"><p class="note">Tajný klíč nikomu neposílej. Ulož ho bezpečně. Poté zadej šestimístný kód z aplikace.</p><label for="mfaCode">Ověřovací kód</label><input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"><button id="mfaVerify" class="primary" type="button">OVĚŘIT A ZAPNOUT MFA</button></div><button id="mfaRemove" class="logout" type="button" hidden>ODEBRAT MFA</button></article>
 </section>
 <button id="logout" class="logout" type="button">ODHLÁSIT SE</button>
 </main>
@@ -51,6 +52,7 @@ async function load(){
  document.getElementById("newNick").value=profile.minecraft_nick;
  document.getElementById("emailDisplay").textContent=user.email||"";
  document.getElementById("profileGrid").hidden=false;
+ await refreshMfa();
 }
 document.getElementById("nickForm").addEventListener("submit",async event=>{
  event.preventDefault();const form=event.currentTarget;const nick=new FormData(form).get("nick").trim();if(!validNick(nick)){status("Nick musí mít 3–16 znaků: písmena, číslice nebo podtržítko.","error");return;}busy(form,true);
@@ -69,6 +71,68 @@ document.getElementById("emailForm").addEventListener("submit",async event=>{
  try{const {error}=await supabase.auth.updateUser({email},{emailRedirectTo:redirectUrl()});if(error)throw error;form.reset();status("Pokud je změna povolená, pošleme ověřovací e-mail na novou adresu.");}
  catch(error){status(error.message||"E-mail se nepodařilo změnit.","error");}
  finally{busy(form,false);}
+});
+
+let mfaPendingFactorId=null;
+let mfaChallengeId=null;
+async function refreshMfa(){
+ const state=document.getElementById("mfaState");
+ const enrollButton=document.getElementById("mfaEnroll");
+ const removeButton=document.getElementById("mfaRemove");
+ const setup=document.getElementById("mfaSetup");
+ const {data,error}=await supabase.auth.mfa.listFactors();
+ if(error){state.textContent="Stav MFA se nepodařilo načíst.";enrollButton.disabled=true;return;}
+ const verified=(data?.totp||[]).filter(f=>f.status==="verified");
+ const pending=(data?.all||[]).filter(f=>f.factor_type==="totp"&&f.status==="unverified");
+ if(verified.length){
+  state.textContent="MFA je zapnuté. Ověřený autentizační faktor je aktivní.";
+  enrollButton.hidden=true;removeButton.hidden=false;setup.hidden=true;
+ }else{
+  state.textContent="MFA zatím není aktivní.";
+  enrollButton.hidden=false;removeButton.hidden=true;
+  if(pending.length){mfaPendingFactorId=pending[0].id;state.textContent="Nastavení MFA čeká na ověření. Pokračuj zadáním kódu z autentizační aplikace.";setup.hidden=false;}
+ }
+}
+document.getElementById("mfaEnroll").addEventListener("click",async()=>{
+ const button=document.getElementById("mfaEnroll");button.disabled=true;
+ try{
+  const {data,error}=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:"RoxySMP authenticator"});
+  if(error)throw error;
+  mfaPendingFactorId=data.id;
+  document.getElementById("mfaSecret").value=data.totp.secret;
+  document.getElementById("mfaSetup").hidden=false;
+  document.getElementById("mfaState").textContent="Naskenuj QR kód v autentizační aplikaci nebo ručně zadej tajný klíč. Potom ověř kód.";
+ }catch(error){status(error.message||"MFA se nepodařilo nastavit.","error");}
+ finally{button.disabled=false;}
+});
+document.getElementById("mfaVerify").addEventListener("click",async()=>{
+ const code=document.getElementById("mfaCode").value.trim();
+ if(!mfaPendingFactorId||!/^[0-9]{6}$/.test(code)){status("Zadej platný šestimístný kód.","error");return;}
+ const button=document.getElementById("mfaVerify");button.disabled=true;
+ try{
+  const {data:challenge,error:challengeError}=await supabase.auth.mfa.challenge({factorId:mfaPendingFactorId});
+  if(challengeError)throw challengeError;
+  mfaChallengeId=challenge.id;
+  const {error:verifyError}=await supabase.auth.mfa.verify({factorId:mfaPendingFactorId,challengeId:mfaChallengeId,code});
+  if(verifyError)throw verifyError;
+  document.getElementById("mfaCode").value="";
+  document.getElementById("mfaSetup").hidden=true;
+  document.getElementById("mfaSecret").value="";
+  status("MFA bylo úspěšně zapnuto.");
+  await refreshMfa();
+ }catch(error){status(error.message||"Kód se nepodařilo ověřit.","error");}
+ finally{button.disabled=false;}
+});
+document.getElementById("mfaRemove").addEventListener("click",async()=>{
+ const {data,error}=await supabase.auth.mfa.listFactors();
+ if(error){status("MFA faktory se nepodařilo načíst.","error");return;}
+ const factor=(data?.totp||[]).find(f=>f.status==="verified");
+ if(!factor)return;
+ if(!window.confirm("Opravdu chceš odebrat dvoufázové ověření?"))return;
+ const button=document.getElementById("mfaRemove");button.disabled=true;
+ try{const {error:removeError}=await supabase.auth.mfa.unenroll({factorId:factor.id});if(removeError)throw removeError;status("MFA bylo odebráno.");await refreshMfa();}
+ catch(error){status(error.message||"MFA se nepodařilo odebrat.","error");}
+ finally{button.disabled=false;}
 });
 document.getElementById("logout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut({scope:"local"});if(error){status(error.message,"error");return;}location.replace("ucet-supabase.html");});
 load().catch(()=>status("Profil se nepodařilo načíst.","error"));
