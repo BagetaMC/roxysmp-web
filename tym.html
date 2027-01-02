@@ -10,21 +10,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=at-team-1">
-  <script src="script.js?v=menu-fix-1" defer></script>
+  <script src="script.js?v=account-nav-2" defer></script><script type="module" src="user-navigation.js?v=1"></script>
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="RoxySMP — domů"><img src="roxy-logo.png" alt="RoxySMP"></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Otevřít navigaci" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
     <nav class="menu-panel" id="mainNav" aria-label="Hlavní navigace" hidden>
-      <div class="menu-heading"><span>ROXYSMP</span><button class="menu-close" id="menuClose" aria-label="Zavřít navigaci">×</button></div>
+      <div class="menu-heading"><span class="menu-brand">ROXYSMP</span><a href="ucet-supabase.html" id="profileNavLink" class="menu-profile-link">Přihlásit se</a><button class="menu-close" id="menuClose" aria-label="Zavřít navigaci">×</button></div>
       <a href="index.html"> Domů <b>↗</b></a>
       <a href="tym.html"> Tým / Admini <b>↗</b></a>
       <a href="banlist.html"> Banlist <b>↗</b></a>
       <a href="novinky.html"> Novinky <b>↗</b></a>
       <a href="statistiky.html"> Statistiky <b>↗</b></a>
       <a href="pravidla.html"> Pravidla <b>↗</b></a>
-      <a href="ucet.html"> Uživatelský účet <b>↗</b></a>
+      
       <a href="admin.html" id="adminNavLink" hidden> Administrace <b>↗</b></a>
       <div class="menu-foot">TVŮJ SVĚT. TVOJE DOBRODRUŽSTVÍ.</div>
     </nav>
