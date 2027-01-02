@@ -36,7 +36,7 @@ function formatDate(value){const date=new Date(value);return Number.isNaN(date.g
 async function loadUsers(){
  list.replaceChildren(node("p","empty","Načítám seznam uživatelů…"));
  const {data,error}=await supabase.rpc("admin_list_users");
- if(error){list.replaceChildren();if(error.code==="42501"||error.message.toLowerCase().includes("forbidden"))status("Tento účet zatím nemá administrátorská práva.","error");else status("Seznam uživatelů se nepodařilo načíst: "+error.message,"error");return;}
+ if(error){list.replaceChildren();if(error.message?.toLowerCase().includes("mfa required")){status("Nejdřív dokonči dvoufázové ověření. Přesměrovávám…","error");location.replace("ucet-supabase.html");}else if(error.code==="42501"||error.message?.toLowerCase().includes("forbidden"))status("Tento účet zatím nemá administrátorská práva.","error");else status("Seznam uživatelů se nepodařilo načíst: "+(error.message||"neznámá chyba"),"error");return;}
  if(!Array.isArray(data)||data.length===0){list.replaceChildren(node("p","empty","Zatím zde nejsou žádné účty."));return;}
  list.replaceChildren();
  for(const user of data){
@@ -73,6 +73,10 @@ async function loadUsers(){
  currentUser=user;
  const {data:profile,error:profileError}=await supabase.from("profiles").select("status").eq("id",user.id).maybeSingle();
  if(profileError||!profile||profile.status!=="active"){await supabase.auth.signOut({scope:"local"});location.replace("ucet-supabase.html");return;}
+ const {data:aalData,error:aalError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(!aalError&&aalData?.currentLevel==="aal1"&&aalData?.nextLevel==="aal2"){
+  location.replace("ucet-supabase.html");return;
+ }
  await loadUsers();
 })();
 document.getElementById("reload").addEventListener("click",()=>loadUsers().catch(()=>status("Seznam se nepodařilo obnovit.","error")));
