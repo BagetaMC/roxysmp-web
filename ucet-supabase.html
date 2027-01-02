@@ -60,6 +60,11 @@ button{border:0;border-radius:10px;padding:13px 18px;font:800 12px "Exo 2",sans-
 <h2>Nastavit nové heslo</h2><p class="sub">Odkaz byl ověřen. Zadej nové heslo.</p>
 <form id="resetForm"><label for="resetPassword">Nové heslo</label><input id="resetPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><label for="resetConfirm">Potvrdit nové heslo</label><input id="resetConfirm" name="confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><button class="primary" type="submit">ULOŽIT HESLO</button></form>
 </section>
+<section id="mfaPanel" class="panel" hidden>
+<h2>Dvoufázové ověření</h2><p class="sub">Tento účet má zapnuté MFA. Zadej šestimístný kód z autentizační aplikace.</p>
+<form id="mfaLoginForm"><label for="mfaLoginCode">Ověřovací kód</label><input id="mfaLoginCode" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button class="primary" type="submit">OVĚŘIT A POKRAČOVAT</button></form>
+<button id="mfaCancel" class="secondary" type="button">Zpět na přihlášení</button>
+</section>
 <section id="accountPanel" class="panel" hidden>
 <h2>Jsi přihlášený</h2><div id="accountNick" class="nick"></div><p id="accountEmail" class="account-email"></p>
 <div class="account-actions"><button id="profileButton" type="button">MŮJ PROFIL</button><button id="logoutButton" type="button">ODHLÁSIT SE</button></div>
@@ -70,7 +75,7 @@ button{border:0;border-radius:10px;padding:13px 18px;font:800 12px "Exo 2",sans-
 import { supabase } from "./supabase-client.js";
 
 const statusBox=document.getElementById("status");
-const panels=["login","register","migration","forgot","reset","account"];
+const panels=["login","register","migration","forgot","reset","mfa","account"];
 function showPanel(name){for(const key of panels)document.getElementById(key+"Panel").hidden=key!==name;clearStatus();}
 function showStatus(message,type="success"){statusBox.textContent=message;statusBox.className="status show "+type;}
 function clearStatus(){statusBox.textContent="";statusBox.className="status";}
@@ -92,6 +97,50 @@ async function loadAccount(user){
  showPanel("account");
 }
 function setBusy(form,busy){const button=form.querySelector("button[type=submit]");if(button){button.disabled=busy;button.dataset.original||=(button.textContent);button.textContent=busy?"PRACUJI…":button.dataset.original;}}
+let pendingMfaUserId=null;
+let pendingMfaFactorId=null;
+async function continueAfterAuthentication(user){
+ const {data,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(error)throw error;
+ if(data?.currentLevel==="aal1"&&data?.nextLevel==="aal2"){
+  const {data:factors,error:factorError}=await supabase.auth.mfa.listFactors();
+  if(factorError)throw factorError;
+  const factor=(factors?.totp||[]).find(item=>item.status==="verified");
+  if(!factor)throw new Error("Účet vyžaduje druhý faktor, ale nebyl nalezen ověřený TOTP faktor. Kontaktuj podporu.");
+  pendingMfaUserId=user.id;
+  pendingMfaFactorId=factor.id;
+  document.getElementById("mfaLoginCode").value="";
+  showPanel("mfa");
+  return false;
+ }
+ if(data?.currentLevel!=="aal2"&&data?.nextLevel==="aal2")throw new Error("Dvoufázové ověření není dokončené.");
+ location.replace("index.html");
+ return true;
+}
+document.getElementById("mfaLoginForm").addEventListener("submit",async event=>{
+ event.preventDefault();clearStatus();
+ const form=event.currentTarget;const code=String(new FormData(form).get("code")||"").trim();
+ if(!pendingMfaUserId||!pendingMfaFactorId||!/^[0-9]{6}$/.test(code)){showStatus("Zadej platný šestimístný kód.","error");return;}
+ setBusy(form,true);
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();
+  if(userError||!user||user.id!==pendingMfaUserId)throw new Error("Přihlášení vypršelo. Přihlas se znovu.");
+  const {data:challenge,error:challengeError}=await supabase.auth.mfa.challenge({factorId:pendingMfaFactorId});
+  if(challengeError)throw challengeError;
+  const {error:verifyError}=await supabase.auth.mfa.verify({factorId:pendingMfaFactorId,challengeId:challenge.id,code});
+  if(verifyError)throw verifyError;
+  const {data:aal,error:aalError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(aalError)throw aalError;
+  if(aal?.currentLevel!=="aal2")throw new Error("Druhé ověření nebylo potvrzeno. Zkus to znovu.");
+  location.replace("index.html");
+ }catch(error){showStatus(friendlyError(error),"error");}
+ finally{setBusy(form,false);}
+});
+document.getElementById("mfaCancel").addEventListener("click",async()=>{
+ await supabase.auth.signOut({scope:"local"});
+ pendingMfaUserId=null;pendingMfaFactorId=null;showPanel("login");
+ showStatus("Přihlášení bylo zrušeno.");
+});
 document.getElementById("showRegister").addEventListener("click",()=>showPanel("register"));
 document.getElementById("showForgot").addEventListener("click",()=>showPanel("forgot"));
 document.getElementById("showMigration").addEventListener("click",()=>showPanel("migration"));
@@ -113,7 +162,7 @@ document.getElementById("registerForm").addEventListener("submit",async event=>{
 
 document.getElementById("loginForm").addEventListener("submit",async event=>{
  event.preventDefault();clearStatus();const form=event.currentTarget;const f=new FormData(form);setBusy(form,true);
- try{const {data,error}=await supabase.auth.signInWithPassword({email:String(f.get("email")).trim().toLowerCase(),password:String(f.get("password"))});if(error)throw error;location.replace("index.html");return;}
+ try{const {data,error}=await supabase.auth.signInWithPassword({email:String(f.get("email")).trim().toLowerCase(),password:String(f.get("password"))});if(error)throw error;await continueAfterAuthentication(data.user);return;}
  catch(error){showStatus(friendlyError(error),"error");}
  finally{setBusy(form,false);}
 });
@@ -183,7 +232,7 @@ supabase.auth.onAuthStateChange((event,session)=>{
  const params=new URLSearchParams(location.search);
  const {data:{session}}=await supabase.auth.getSession();
  if(params.has("reset")){if(session)showPanel("reset");else{showPanel("login");showStatus("Odkaz pro obnovu není platný nebo vypršel. Požádej o nový.","error");}}
- else if(session?.user){location.replace("index.html");return;}
+ else if(session?.user){try{await continueAfterAuthentication(session.user);}catch(error){showPanel("login");showStatus(friendlyError(error),"error");}return;}
  else showPanel("login");
  if(params.has("verified")){history.replaceState(null,"",location.pathname);showStatus("E-mail byl potvrzen. Nyní se můžeš přihlásit.");}
 })();
