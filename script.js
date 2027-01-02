@@ -121,28 +121,6 @@ if (year) year.textContent = String(new Date().getFullYear());
 })();
 
 
-// RoxySMP user navigation: the Worker session is authoritative.
-(async function loadUserNavigation(){
- const API_URL="https://roxysmp-backend.roxysmp.workers.dev";
- const profileLink=document.getElementById("profileNavLink");
- if(!profileLink || /(^|\/)profil\.html$/i.test(location.pathname))return;
- try{
-  let data;
-  if(window.roxySessionCheck){
-   data=await window.roxySessionCheck;
-  }else{
-   const response=await fetch(API_URL+"/api/account/me",{credentials:"include",cache:"no-store"});
-   if(!response.ok)return;
-   data=await response.json();
-  }
-  if(data&&data.authenticated&&data.user){
-   if(data.csrfToken)sessionStorage.setItem("roxy_user_csrf",data.csrfToken);
-   profileLink.textContent=String(data.user.minecraftNick||"Můj profil");
-  }
- }catch(error){console.warn("User navigation unavailable");}
-})();
-
-
 // The administration link is visible only with a valid administrator session.
 // The Worker still enforces authorization on every admin endpoint.
 (async function loadAdminNavigation(){
