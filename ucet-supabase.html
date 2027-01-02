@@ -14,7 +14,7 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 15%,#9664f51c,transparent 36%),radial-gradient(ellipse at 90% 80%,#20d6c512,transparent 35%),var(--bg);color:var(--text);font-family:"Exo 2",sans-serif}
 a{color:var(--turq)}.top{height:72px;padding:0 22px;display:flex;align-items:center;border-bottom:1px solid var(--line)}.top a{font-weight:900;text-decoration:none;letter-spacing:2px}
 main{width:min(520px,calc(100% - 32px));margin:42px auto 70px}.heading{text-align:center;margin-bottom:26px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--turq);font-weight:800}.heading h1{font-size:clamp(34px,7vw,50px);margin:10px 0;background:linear-gradient(90deg,var(--turq),#b58aff);background-clip:text;-webkit-background-clip:text;color:transparent}.heading p{color:var(--muted);margin:0}
-.panel{background:linear-gradient(145deg,#1d2030,#151824);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,30px);box-shadow:0 20px 70px #0003}.panel[hidden]{display:none}.panel h2{margin:0 0 8px;font-size:23px}.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 20px}
+.panel{background:linear-gradient(145deg,#1d2030,#151824);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,30px);box-shadow:0 20px 70px #0003}.panel[hidden]{display:none}.captcha-wrap{margin:0 0 16px;padding:14px;background:#191c29;border:1px solid var(--line);border-radius:12px}.captcha-wrap[hidden]{display:none}.captcha-title{font-size:12px;color:var(--muted);margin:0 0 10px}#turnstileWidget{min-height:65px}.panel h2{margin:0 0 8px;font-size:23px}.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 20px}
 label{display:block;font-size:13px;font-weight:700;margin:15px 0 7px}input{width:100%;padding:14px 15px;border:1px solid #ffffff20;border-radius:10px;background:#10131e;color:var(--text);font:500 15px "Exo 2",sans-serif;outline:none}input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9664f526}
 button{border:0;border-radius:10px;padding:13px 18px;font:800 12px "Exo 2",sans-serif;letter-spacing:.6px;cursor:pointer}.primary{width:100%;margin-top:20px;background:linear-gradient(100deg,#8755e7,#b06cf4);color:white}.primary:disabled{opacity:.55;cursor:wait}.secondary{background:transparent;color:var(--turq);padding:10px 0;text-decoration:underline;text-underline-offset:3px}.links{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:20px;color:var(--muted);font-size:14px}.status{display:none;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#11131c;color:#ddd;font-size:14px;line-height:1.5}.status.show{display:block}.status.error{border-color:#e87979;color:#ffcaca}.status.success{border-color:#20d6c566;color:#b9fff4}.fine{color:#858a9b;font-size:12px;line-height:1.6;margin-top:15px}.nick{font-size:28px;font-weight:800;color:#c39bff;margin:18px 0}.account-email{color:var(--muted);overflow-wrap:anywhere}.account-actions{display:grid;gap:8px;margin-top:18px}.account-actions button{background:#30364c;color:white}.back{margin:0 0 14px}.foot{text-align:center;color:#777e91;font-size:12px;margin-top:22px}
 </style>
@@ -24,6 +24,7 @@ button{border:0;border-radius:10px;padding:13px 18px;font:800 12px "Exo 2",sans-
 <main>
 <div class="heading"><div class="eyebrow">ROXYSMP COMMUNITY</div><h1>NOVÝ ÚČET</h1><p>Nové přihlašování přes zabezpečený Supabase Auth.</p></div>
 <div id="status" class="status" role="status" aria-live="polite"></div>
+<div id="captchaBox" class="captcha-wrap"><p class="captcha-title">Ověření zabezpečení</p><div id="turnstileWidget"></div></div>
 <section id="loginPanel" class="panel">
 <h2>Přihlášení</h2><p class="sub">Přihlas se ke svému účtu RoxySMP.</p>
 <form id="loginForm">
@@ -71,12 +72,29 @@ button{border:0;border-radius:10px;padding:13px 18px;font:800 12px "Exo 2",sans-
 </section>
 <p class="foot">Nový systém zatím běží souběžně se stávajícím přihlášením.</p>
 </main>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script type="module">
 import { supabase } from "./supabase-client.js";
 
+const TURNSTILE_SITEKEY="0x4AAAAAAHN4ognKCdzvfh0d";
+let turnstileWidgetId=null;
+let captchaToken=null;
+function resetCaptcha(){captchaToken=null;if(window.turnstile&&turnstileWidgetId!==null){try{window.turnstile.reset(turnstileWidgetId);}catch{}}}
+async function getCaptchaToken(){
+ let attempts=0;
+ while(!window.turnstile&&attempts<100){await new Promise(resolve=>setTimeout(resolve,100));attempts++;}
+ if(!window.turnstile)throw new Error("Ověření zabezpečení se nenačetlo. Obnov stránku a zkus to znovu.");
+ if(turnstileWidgetId===null){
+  turnstileWidgetId=window.turnstile.render("#turnstileWidget",{sitekey:TURNSTILE_SITEKEY,theme:"dark",language:"cs",callback:token=>{captchaToken=token;},"expired-callback":()=>{captchaToken=null;},"error-callback":()=>{captchaToken=null;}});
+ }
+ if(captchaToken)return captchaToken;
+ showStatus("Dokonči prosím ověření zabezpečení. Pokud se ověření právě načetlo, chvíli počkej a odešli formulář znovu.","error");
+ return null;
+}
+
 const statusBox=document.getElementById("status");
 const panels=["login","register","migration","forgot","reset","mfa","account"];
-function showPanel(name){for(const key of panels)document.getElementById(key+"Panel").hidden=key!==name;clearStatus();}
+function showPanel(name){for(const key of panels)document.getElementById(key+"Panel").hidden=key!==name;document.getElementById("captchaBox").hidden=!["login","register","migration","forgot"].includes(name);clearStatus();}
 function showStatus(message,type="success"){statusBox.textContent=message;statusBox.className="status show "+type;}
 function clearStatus(){statusBox.textContent="";statusBox.className="status";}
 function redirectUrl(query){const url=new URL("ucet-supabase.html",location.href);url.search=query;return url.toString();}
@@ -147,11 +165,12 @@ document.getElementById("resendConfirmation").addEventListener("click",async()=>
  if(!email){showStatus("Nejdřív zadej e-mailovou adresu do pole pro přihlášení.","error");return;}
  const button=document.getElementById("resendConfirmation");button.disabled=true;
  try{
-  const {error}=await supabase.auth.resend({type:"signup",email,options:{emailRedirectTo:redirectUrl("verified=1")}});
+  const token=await getCaptchaToken();if(!token)return;
+  const {error}=await supabase.auth.resend({type:"signup",email,options:{emailRedirectTo:redirectUrl("verified=1"),captchaToken:token}});
   if(error)throw error;
   showStatus("Pokud účet existuje a čeká na ověření, odešleme nový ověřovací e-mail.");
  }catch(error){showStatus(friendlyError(error),"error");}
- finally{button.disabled=false;}
+ finally{resetCaptcha();button.disabled=false;}
 });
 document.getElementById("showRegister").addEventListener("click",()=>showPanel("register"));
 document.getElementById("showForgot").addEventListener("click",()=>showPanel("forgot"));
@@ -163,20 +182,21 @@ document.getElementById("registerForm").addEventListener("submit",async event=>{
  if(!/^[A-Za-z0-9_]{3,16}$/.test(nick)){showStatus("Minecraft nick musí mít 3–16 znaků: písmena, číslice nebo podtržítko.","error");return;}
  setBusy(form,true);
  try{
-  const {data,error}=await supabase.auth.signUp({email,password,options:{data:{minecraft_nick:nick},emailRedirectTo:redirectUrl("verified=1")}});
+  const token=await getCaptchaToken();if(!token)return;
+  const {data,error}=await supabase.auth.signUp({email,password,options:{data:{minecraft_nick:nick},emailRedirectTo:redirectUrl("verified=1"),captchaToken:token}});
   if(error)throw error;
   form.reset();
   if(data.session&&data.user){location.replace("index.html");return;}
   else showStatus("Účet byl založen. Zkontroluj e-mail a potvrď svou adresu. Pokud zpráva nedorazí, použij možnost přihlášení a opětovného zaslání ověření.");
  }catch(error){showStatus(friendlyError(error),"error");}
- finally{setBusy(form,false);}
+ finally{resetCaptcha();setBusy(form,false);}
 });
 
 document.getElementById("loginForm").addEventListener("submit",async event=>{
  event.preventDefault();clearStatus();const form=event.currentTarget;const f=new FormData(form);setBusy(form,true);
- try{const {data,error}=await supabase.auth.signInWithPassword({email:String(f.get("email")).trim().toLowerCase(),password:String(f.get("password"))});if(error)throw error;await continueAfterAuthentication(data.user);return;}
+ try{const token=await getCaptchaToken();if(!token)return;const {data,error}=await supabase.auth.signInWithPassword({email:String(f.get("email")).trim().toLowerCase(),password:String(f.get("password")),options:{captchaToken:token}});if(error)throw error;await continueAfterAuthentication(data.user);return;}
  catch(error){showStatus(friendlyError(error),"error");}
- finally{setBusy(form,false);}
+ finally{resetCaptcha();setBusy(form,false);}
 });
 
 
@@ -186,6 +206,7 @@ document.getElementById("migrationForm").addEventListener("submit",async event=>
  setBusy(form,true);
  let legacyCsrf="";
  try{
+  const token=await getCaptchaToken();if(!token)return;
   const response=await fetch("https://roxysmp-backend.roxysmp.workers.dev/api/account/login",{
    method:"POST",credentials:"include",cache:"no-store",
    headers:{"Content-Type":"application/json"},
@@ -200,7 +221,7 @@ document.getElementById("migrationForm").addEventListener("submit",async event=>
   const {data,error}=await supabase.auth.signUp({
    email,
    password,
-   options:{data:{minecraft_nick:nick},emailRedirectTo:redirectUrl("verified=1")}
+   options:{data:{minecraft_nick:nick},emailRedirectTo:redirectUrl("verified=1"),captchaToken:token}
   });
   if(error)throw error;
   if(data.user?.identities?.length===0)throw new Error("Tento e-mail už v novém systému existuje. Zkus se přihlásit nebo obnovit heslo.");
@@ -212,15 +233,15 @@ document.getElementById("migrationForm").addEventListener("submit",async event=>
   if(legacyCsrf){
    try{await fetch("https://roxysmp-backend.roxysmp.workers.dev/api/account/logout",{method:"POST",credentials:"include",cache:"no-store",headers:{"Content-Type":"application/json","X-CSRF-Token":legacyCsrf},body:"{}"});}catch{}
   }
-  setBusy(form,false);
+  resetCaptcha();setBusy(form,false);
  }
 });
 
 document.getElementById("forgotForm").addEventListener("submit",async event=>{
  event.preventDefault();clearStatus();const form=event.currentTarget;const email=String(new FormData(form).get("email")).trim().toLowerCase();setBusy(form,true);
- try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:redirectUrl("reset=1")});if(error)throw error;form.reset();showStatus("Pokud účet existuje, odešleme odkaz pro obnovu hesla.");}
+ try{const token=await getCaptchaToken();if(!token)return;const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:redirectUrl("reset=1"),captchaToken:token});if(error)throw error;form.reset();showStatus("Pokud účet existuje, odešleme odkaz pro obnovu hesla.");}
  catch(error){showStatus(friendlyError(error),"error");}
- finally{setBusy(form,false);}
+ finally{resetCaptcha();setBusy(form,false);}
 });
 
 document.getElementById("resetForm").addEventListener("submit",async event=>{
