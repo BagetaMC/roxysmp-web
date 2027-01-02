@@ -25,6 +25,7 @@ button{border:0;border-radius:10px;padding:14px 18px;font:800 13px "Exo 2",sans-
 <main>
 <div class="heading"><div class="eyebrow">ROXYSMP COMMUNITY</div><h1>TVŮJ ÚČET</h1><p>Přihlas se nebo se přidej ke komunitě RoxySMP.</p></div>
 <div id="globalStatus" class="status" role="status" aria-live="polite"></div>
+<div id="turnstileWidget" aria-label="Ověření zabezpečení"></div>
 <section id="accountView" class="panel account" aria-live="polite">
 <h2>Jsi přihlášený</h2><div id="accountNick" class="nick"></div><p id="accountEmail"></p><button id="logoutButton" type="button">ODHLÁSIT SE</button>
 </section>
@@ -44,6 +45,7 @@ button{border:0;border-radius:10px;padding:14px 18px;font:800 13px "Exo 2",sans-
 </main>
 <section class="account-support" aria-label="Kontakt při problémech"><h2>Potřebuješ pomoc?</h2><p>V případě problémů napiš na <a href="mailto:info.roxysmp@gmail.com">info.roxysmp@gmail.com</a>.</p><p>Nebo kontaktuj majitelku či zpracovatele webu:</p><p><a href="https://discord.com/users/1504396120435200060" target="_blank" rel="noopener noreferrer"><strong>Discord majitelky: @lilly_.ryu</strong></a><span> · </span><a href="https://discord.com/users/1183374531847528453" target="_blank" rel="noopener noreferrer"><strong>Discord zpracovatele webu: @bagetamc_</strong></a></p></section>
 <style>.account-support{width:min(720px,calc(100% - 32px));margin:-35px auto 42px;text-align:center;padding:20px 14px;border-top:1px solid rgba(255,255,255,.1);color:#a6a9b7;font-size:13px;line-height:1.7}.account-support h2{margin:0 0 8px;color:#f5f6fa;font-size:16px}.account-support p{margin:5px 0}.account-support a{color:#20d6c5;font-weight:800;text-decoration:underline;text-underline-offset:3px}.account-support strong{color:#d8d9e2}</style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script>
 "use strict";
 const API="https://roxysmp-backend.roxysmp.workers.dev";
@@ -71,16 +73,58 @@ function clearStatus(){
  statusBox.textContent="";
  statusBox.className="status";
 }
+const CAPTCHA_PATHS=new Set([
+ "/api/account/login",
+ "/api/account/register",
+ "/api/account/resend-verification",
+ "/api/account/forgot-password",
+ "/api/account/reset-password"
+]);
+let turnstileWidgetId=null;
+let captchaToken=null;
+function resetCaptcha(){
+ captchaToken=null;
+ if(window.turnstile&&turnstileWidgetId!==null){
+  try{window.turnstile.reset(turnstileWidgetId);}catch{}
+ }
+}
+async function getCaptchaToken(){
+ let attempts=0;
+ while(!window.turnstile&&attempts<100){await new Promise(resolve=>setTimeout(resolve,100));attempts++;}
+ if(!window.turnstile)throw new Error("Ověření zabezpečení se nenačetlo. Obnov stránku a zkus to znovu.");
+ if(turnstileWidgetId===null){
+  turnstileWidgetId=window.turnstile.render("#turnstileWidget",{
+   sitekey:"0x4AAAAAAHN4ognKCdzvfh0d",theme:"dark",language:"cs",action:"roxysmp_auth",
+   callback:token=>{captchaToken=token;},
+   "expired-callback":()=>{captchaToken=null;},
+   "error-callback":()=>{captchaToken=null;}
+  });
+ }
+ if(captchaToken)return captchaToken;
+ showStatus("Dokonči prosím ověření zabezpečení a potom formulář odešli znovu.","error");
+ return null;
+}
 async function api(path,body,csrf){
  const headers={"Content-Type":"application/json"};
  if(csrf)headers["X-CSRF-Token"]=csrf;
- const response=await fetch(API+path,{
-  method:"POST",headers,credentials:"include",cache:"no-store",
-  body:JSON.stringify(body||{})
- });
- const data=await response.json().catch(()=>({error:"Server vrátil neplatnou odpověď."}));
- if(!response.ok)throw new Error(data.error||"Požadavek se nepodařilo dokončit.");
- return data;
+ let token="";
+ if(CAPTCHA_PATHS.has(path)){
+  token=await getCaptchaToken();
+  if(!token)throw new Error("Nejdřív dokonči ověření zabezpečení.");
+ }
+ try{
+  const payload=body||{};
+  if(token)payload.captchaToken=token;
+  const response=await fetch(API+path,{
+   method:"POST",headers,credentials:"include",cache:"no-store",
+   body:JSON.stringify(payload)
+  });
+  const data=await response.json().catch(()=>({error:"Server vrátil neplatnou odpověď."}));
+  if(!response.ok)throw new Error(data.error||"Požadavek se nepodařilo dokončit.");
+  return data;
+ }finally{
+  if(token)resetCaptcha();
+ }
 }
 function showAccount(user){
  authLayout.style.display="none";
