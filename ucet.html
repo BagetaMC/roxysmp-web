@@ -126,6 +126,20 @@ async function api(path,body,csrf){
   if(token)resetCaptcha();
  }
 }
+async function initCaptcha(){
+ let attempts=0;
+ while(!window.turnstile&&attempts<100){await new Promise(resolve=>setTimeout(resolve,100));attempts++;}
+ if(window.turnstile&&turnstileWidgetId===null){
+  turnstileWidgetId=window.turnstile.render("#turnstileWidget",{
+   sitekey:"0x4AAAAAAHN4ognKCdzvfh0d",theme:"dark",language:"cs",action:"roxysmp_auth",
+   callback:token=>{captchaToken=token;},
+   "expired-callback":()=>{captchaToken=null;},
+   "error-callback":()=>{captchaToken=null;}
+  });
+ }
+}
+initCaptcha().catch(()=>{});
+
 function showAccount(user){
  authLayout.style.display="none";
  accountView.classList.add("show");
