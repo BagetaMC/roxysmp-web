@@ -104,7 +104,22 @@ function showStatus(message,type="success"){statusBox.textContent=message;status
  }
 })().catch(()=>{});
 function clearStatus(){statusBox.textContent="";statusBox.className="status";}
-function redirectUrl(query){const url=new URL("ucet-supabase.html",location.href);url.search=query;return url.toString();}
+const RETURN_PAGES = new Set(["index.html","banlist.html","novinky.html","statistiky.html","tym.html","pravidla.html"]);
+function getPostLoginDestination(){
+ const raw=new URLSearchParams(location.search).get("next")||"index.html";
+ const parsed=new URL(raw,location.href);
+ const page=parsed.pathname.split("/").pop()||"index.html";
+ if(parsed.origin!==location.origin||!RETURN_PAGES.has(page)||parsed.pathname!==new URL(page,location.href).pathname)return "index.html";
+ return page+parsed.search+parsed.hash;
+}
+function redirectAfterLogin(){location.replace(getPostLoginDestination());}
+function redirectUrl(query){
+ const url=new URL("ucet-supabase.html",location.href);
+ url.search=query;
+ const next=new URLSearchParams(location.search).get("next");
+ if(next)url.searchParams.set("next",next);
+ return url.toString();
+}
 function friendlyError(error){
  const code=String(error?.code||"");
  if(code==="email_not_confirmed")return "Nejdřív ověř svůj e-mail. Pokud zpráva nedorazila, použij opětovné zaslání.";
@@ -139,7 +154,7 @@ async function continueAfterAuthentication(user){
   return false;
  }
  if(data?.currentLevel!=="aal2"&&data?.nextLevel==="aal2")throw new Error("Dvoufázové ověření není dokončené.");
- location.replace("index.html");
+ redirectAfterLogin();
  return true;
 }
 document.getElementById("mfaLoginForm").addEventListener("submit",async event=>{
@@ -157,7 +172,7 @@ document.getElementById("mfaLoginForm").addEventListener("submit",async event=>{
   const {data:aal,error:aalError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if(aalError)throw aalError;
   if(aal?.currentLevel!=="aal2")throw new Error("Druhé ověření nebylo potvrzeno. Zkus to znovu.");
-  location.replace("index.html");
+  redirectAfterLogin();
  }catch(error){showStatus(friendlyError(error),"error");}
  finally{setBusy(form,false);}
 });
@@ -193,7 +208,7 @@ document.getElementById("registerForm").addEventListener("submit",async event=>{
   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{minecraft_nick:nick},emailRedirectTo:redirectUrl("verified=1"),captchaToken:token}});
   if(error)throw error;
   form.reset();
-  if(data.session&&data.user){location.replace("index.html");return;}
+  if(data.session&&data.user){redirectAfterLogin();return;}
   else showStatus("Účet byl založen. Zkontroluj e-mail a potvrď svou adresu. Pokud zpráva nedorazí, použij možnost přihlášení a opětovného zaslání ověření.");
  }catch(error){showStatus(friendlyError(error),"error");}
  finally{resetCaptcha();setBusy(form,false);}
@@ -235,7 +250,7 @@ document.getElementById("migrationForm").addEventListener("submit",async event=>
   if(error)throw error;
   if(data.user?.identities?.length===0)throw new Error("Tento e-mail už v novém systému existuje. Zkus se přihlásit nebo obnovit heslo.");
   form.reset();
-  if(data.session&&data.user){location.replace("index.html");return;}
+  if(data.session&&data.user){redirectAfterLogin();return;}
   else showStatus("Starý účet byl ověřen a nový účet založen. Zkontroluj e-mail a potvrď převod.");
  }catch(error){showStatus(friendlyError(error),"error");}
  finally{
