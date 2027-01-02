@@ -30,6 +30,7 @@ import { supabase } from "./supabase-client.js";
 const statusBox=document.getElementById("status");
 const list=document.getElementById("usersList");
 let currentUser=null;
+let currentRole=null;
 function status(message,type="success"){statusBox.textContent=message;statusBox.className="status show "+type;}
 function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=String(text);return el;}
 function formatDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?"":date.toLocaleDateString("cs-CZ");}
@@ -52,6 +53,7 @@ async function loadUsers(){
   else if(user.is_admin)meta.append(node("span","tag admin","ADMIN"));
   info.append(meta);card.append(info);
   if(user.is_owner){card.append(node("span","tag owner","NEODEBRATELNÝ"));list.append(card);continue;}
+  if(currentRole!=="owner"){card.append(node("span","tag","SPRÁVUJE POUZE VLASTNÍK"));list.append(card);continue;}
   const button=node("button",user.is_admin?"revoke":"grant",user.is_admin?"ODEBRAT ADMINA":"PŘIDAT ADMINA");
   button.type="button";
   button.disabled=user.account_status!=="active"&&!user.is_admin;
@@ -73,9 +75,27 @@ async function loadUsers(){
  currentUser=user;
  const {data:profile,error:profileError}=await supabase.from("profiles").select("status").eq("id",user.id).maybeSingle();
  if(profileError||!profile||profile.status!=="active"){await supabase.auth.signOut({scope:"local"});location.replace("ucet-supabase.html");return;}
+ const {data:roleRow,error:roleError}=await supabase.from("admin_roles").select("role").eq("user_id",user.id).maybeSingle();
+ if(roleError||!roleRow||!["owner","admin"].includes(roleRow.role)){
+  status("Tento účet nemá oprávnění ke vstupu do administrace.","error");list.replaceChildren();return;
+ }
+ currentRole=roleRow.role;
+ const {data:factors,error:factorError}=await supabase.auth.mfa.listFactors();
+ const hasVerifiedTotp=!factorError&&(factors?.totp||[]).some(f=>f.status==="verified");
+ if(!hasVerifiedTotp){
+  status("Administrace vyžaduje zapnuté MFA. Nejprve ho nastav v profilu.","error");
+  list.replaceChildren();
+  const link=node("a","","Otevřít nastavení profilu");
+  link.href="profil-supabase.html";
+  link.style.color="var(--turq)";
+  list.append(link);
+  return;
+ }
  const {data:aalData,error:aalError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
- if(!aalError&&aalData?.currentLevel==="aal1"&&aalData?.nextLevel==="aal2"){
-  location.replace("ucet-supabase.html");return;
+ if(aalError||aalData?.currentLevel!=="aal2"){
+  status("Pro administraci je potřeba dokončit dvoufázové ověření. Přesměrovávám…","error");
+  location.replace("ucet-supabase.html");
+  return;
  }
  await loadUsers();
 })();
