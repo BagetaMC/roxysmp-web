@@ -11,7 +11,8 @@ if (profileLink) {
   profileLink.href = "ucet-supabase.html?next=" + encodeURIComponent(returnTo);
 }
 
-try {
+async function initAccountNavigation() {
+ try {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError) throw userError;
   if (!user) return;
@@ -48,4 +49,7 @@ try {
 } catch {
   // Fail closed: keep both profile and administration links hidden/defaulted.
   console.warn("Account navigation could not be verified.");
+ }
 }
+
+initAccountNavigation();
