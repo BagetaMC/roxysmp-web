@@ -96,16 +96,14 @@ discordTargets.forEach(link => {
 
 const year = document.querySelector("#year");
 if (year) year.textContent = String(new Date().getFullYear());
-// Public homepage content is read-only. All writes are handled by the authenticated Worker API.
+// Public homepage content is read-only; Supabase RLS allows public SELECT only.
 (async function loadRoxyHomepageContent(){
-  const API_URL="https://roxysmp-backend.roxysmp.workers.dev";
   try{
-    const response=await fetch(API_URL+"/api/content?section=home",{credentials:"omit",cache:"no-store"});
-    if(!response.ok)return;
-    const data=await response.json();
-    const item=(data.items||[]).find(x=>x.itemId==="homepage");
-    const p=item&&item.payload;
-    if(!p||typeof p!=="object")return;
+    const {createClient}=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/+esm");
+    const supabase=createClient("https://iohdbruynxfvgchhhiht.supabase.co","sb_publishable_Yzg7imxSIYcCTC8SQlGZqg_AsCQ0IJb",{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+    const {data,error}=await supabase.from("site_content").select("item_id,payload").eq("section","home").eq("item_id","homepage").maybeSingle();
+    if(error||!data?.payload||typeof data.payload!=="object")return;
+    const p=data.payload;
     const storySection=document.getElementById("originStorySection");
     const storyText=document.getElementById("originStoryText");
     if(storySection&&storyText&&typeof p.originStory==="string"&&p.originStory.trim()){
@@ -117,8 +115,7 @@ if (year) year.textContent = String(new Date().getFullYear());
       const el=document.getElementById(id);
       if(el&&typeof p[key]==="string")el.textContent=p[key];
     }
-  }catch(error){console.warn("Homepage content unavailable; using built-in defaults.")}
+  }catch(error){console.warn("Homepage content unavailable; using built-in defaults.");}
 })();
-
 
 // Administration navigation is handled by user-navigation.js using Supabase roles and MFA.
