@@ -85,7 +85,7 @@ async function getCaptchaToken(){
  while(!window.turnstile&&attempts<100){await new Promise(resolve=>setTimeout(resolve,100));attempts++;}
  if(!window.turnstile)throw new Error("Ověření zabezpečení se nenačetlo. Obnov stránku a zkus to znovu.");
  if(turnstileWidgetId===null){
-  turnstileWidgetId=window.turnstile.render("#turnstileWidget",{sitekey:TURNSTILE_SITEKEY,theme:"dark",language:"cs",callback:token=>{captchaToken=token;},"expired-callback":()=>{captchaToken=null;},"error-callback":()=>{captchaToken=null;}});
+  turnstileWidgetId=window.turnstile.render("#turnstileWidget",{sitekey:TURNSTILE_SITEKEY,theme:"dark",language:"cs",action:"roxysmp_auth",callback:token=>{captchaToken=token;},"expired-callback":()=>{captchaToken=null;},"error-callback":()=>{captchaToken=null;}});
  }
  if(captchaToken)return captchaToken;
  showStatus("Dokonči prosím ověření zabezpečení. Pokud se ověření právě načetlo, chvíli počkej a odešli formulář znovu.","error");
@@ -100,7 +100,7 @@ function showStatus(message,type="success"){statusBox.textContent=message;status
  let attempts=0;
  while(!window.turnstile&&attempts<100){await new Promise(resolve=>setTimeout(resolve,100));attempts++;}
  if(window.turnstile&&turnstileWidgetId===null){
-  turnstileWidgetId=window.turnstile.render("#turnstileWidget",{sitekey:TURNSTILE_SITEKEY,theme:"dark",language:"cs",callback:token=>{captchaToken=token;},"expired-callback":()=>{captchaToken=null;},"error-callback":()=>{captchaToken=null;}});
+  turnstileWidgetId=window.turnstile.render("#turnstileWidget",{sitekey:TURNSTILE_SITEKEY,theme:"dark",language:"cs",action:"roxysmp_auth",callback:token=>{captchaToken=token;},"expired-callback":()=>{captchaToken=null;},"error-callback":()=>{captchaToken=null;}});
  }
 })().catch(()=>{});
 function clearStatus(){statusBox.textContent="";statusBox.className="status";}
@@ -213,10 +213,11 @@ document.getElementById("migrationForm").addEventListener("submit",async event=>
  setBusy(form,true);
  let legacyCsrf="";
  try{
+  let token=await getCaptchaToken();if(!token)return;
   const response=await fetch("https://roxysmp-backend.roxysmp.workers.dev/api/account/login",{
    method:"POST",credentials:"include",cache:"no-store",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({email,password})
+   body:JSON.stringify({email,password,captchaToken:token})
   });
   const legacy=await response.json().catch(()=>({error:"Starý server vrátil neplatnou odpověď."}));
   if(!response.ok||!legacy.user)throw new Error(legacy.error||"Současné přihlášení se nepodařilo ověřit.");
@@ -224,7 +225,8 @@ document.getElementById("migrationForm").addEventListener("submit",async event=>
   const nick=String(legacy.user.minecraftNick||"").trim();
   const verifiedEmail=String(legacy.user.email||email).trim().toLowerCase();
   if(verifiedEmail!==email||!/^[A-Za-z0-9_]{3,16}$/.test(nick))throw new Error("Starý účet vrátil neplatné údaje. Převod byl zastaven.");
-  const token=await getCaptchaToken();if(!token)return;
+  resetCaptcha();
+  token=await getCaptchaToken();if(!token)return;
   const {data,error}=await supabase.auth.signUp({
    email,
    password,
