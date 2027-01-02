@@ -4,7 +4,10 @@ const profileLink = document.getElementById("profileNavLink");
 if (profileLink) {
   // Default is the current Supabase login page, never the retired Worker login.
   profileLink.textContent = "Přihlásit se";
-  profileLink.href = "ucet-supabase.html";
+  const currentPage = location.pathname.split("/").pop() || "index.html";
+  const allowedReturnPages = new Set(["index.html", "banlist.html", "novinky.html", "statistiky.html", "tym.html", "pravidla.html"]);
+  const returnTo = allowedReturnPages.has(currentPage) ? currentPage + location.search + location.hash : "index.html";
+  profileLink.href = "ucet-supabase.html?next=" + encodeURIComponent(returnTo);
 
   try {
     const { data: { user }, error: userError } = await supabase.auth.getUser();
